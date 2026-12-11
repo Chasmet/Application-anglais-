@@ -6,7 +6,7 @@
  function options(except,selected){return L.codes.filter(c=>c!==except).map(c=>`<option value="${c}" ${c===selected?'selected':''}>${L.data.languages[c].flag} ${L.data.languages[c].native}</option>`).join('');}
  function render(){
   L.applyLocale();$('sourceLanguage').innerHTML=options(null,L.pair.source);
-  $('homeProfile').innerHTML=L.profiles.map(p=>`<option value="${p}" ${p===L.profile?'selected':''}>${p==='Moi'?L.t('me'):p}</option>`).join('');
+  $('homeProfile').innerHTML=L.profiles.map(p=>`<option value="${p}" ${p===L.profile?'selected':''}>${L.profileLabel(p)}</option>`).join('');
   const p=L.progress();$('dailySummary').innerHTML=`<div><span class="stat-icon">🔥</span><b>${p.lastDay===L.day()||p.lastDay===L.day(-1)?p.streak:0}</b><small>${L.t('streak')}</small></div><div><span class="stat-icon">✦</span><b>${p.xp}</b><small>XP</small></div><div class="daily-goal"><span>${L.t('goal')}</span><strong>${p.dailyDay===L.day()?Math.min(p.daily,20):0}/20</strong><progress max="20" value="${p.dailyDay===L.day()?Math.min(p.daily,20):0}"></progress></div>`;
   $('languageGrid').innerHTML=L.codes.map((code,index)=>{const l=L.data.languages[code],same=code===L.pair.source;return `<button class="language-card language-${code}" data-language="${code}" aria-label="${labels[code]}" style="--i:${index}"><span class="language-flag" aria-hidden="true">${l.flag}</span><strong>${L.escape(l.name)}</strong><span class="language-native" lang="${code}">${L.escape(l.native)}</span><span class="language-action">${same?'↔':'↗'}</span><span class="language-card-bottom">${L.t('practice')} <span>✦</span></span></button>`;}).join('');
   $('languageGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>openCourse(b.dataset.language));

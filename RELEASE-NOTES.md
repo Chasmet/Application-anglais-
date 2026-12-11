@@ -1,4 +1,17 @@
-# Sync 30 Langues 5.0.0-beta.1
+# Parloya 5.0.0 — préparation Google Play
+
+- Nouveau nom accepté : **Parloya : 6 langues en jeu**, éditeur **Sync 30 Numérique**.
+- Variante publique indépendante `com.sync30.parloya`, versionCode `27`, avec signature d’importation dédiée et mises à jour Google Play.
+- Cible Android 16 / API 36, dépendance native ONNX adaptée aux pages mémoire de 16 Ko.
+- Profils publics génériques et conservation des identifiants de progression et de sauvegarde.
+- Audio et reconnaissance locaux dans la version Play ; ressources anglaises et wolof intégrées conservées.
+- Fiche française, politique de confidentialité et conditions d’utilisation préparées.
+
+**État : sources préparées.** Compilation signée, validation native, import et soumission doivent être confirmés dans `CHK-NOTES.md`. Aucun prix n’est fixé par ces notes.
+
+---
+
+# Sync 30 Langues 5.0.0-beta.1 — historique
 
 Préversion de test de l’évolution multilingue d’Anglais+. VersionCode Android : **26**. Cette étape prépare une APK pour validation par l’éditeur ; elle ne constitue pas une publication Google Play.
 

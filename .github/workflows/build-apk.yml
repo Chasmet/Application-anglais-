@@ -73,18 +73,18 @@ jobs:
           key: ${{ steps.wolof-cache.outputs.cache-primary-key }}
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
           log-accepted-android-sdk-licenses: false
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
+          gradle-version: '8.13'
           cache-read-only: false
       - name: Compiler et tester Android
         working-directory: android
         run: |
           set -o pipefail
           for attempt in 1 2 3; do
-            if gradle --no-daemon --max-workers=2 :app:testDebugUnitTest :app:assembleDebug :app:lintDebug 2>&1 | tee gradle-build.log; then
+            if gradle --no-daemon --max-workers=2 :app:testDirectDebugUnitTest :app:assembleDirectDebug :app:lintDirectDebug 2>&1 | tee gradle-build.log; then
               exit 0
             fi
             if ! python -c 'import pathlib,re,sys; sys.exit(0 if re.search(r"Too Many Requests|status code 429|HTTP[^\n]* 429", pathlib.Path("gradle-build.log").read_text()) else 1)'; then
@@ -102,7 +102,7 @@ jobs:
         run: |
           mkdir -p deliverables
           APK="Sync30-Langues-v${VERSION}-preview.apk"
-          cp android/app/build/outputs/apk/debug/app-debug.apk "deliverables/$APK"
+          cp android/app/build/outputs/apk/direct/debug/app-direct-debug.apk "deliverables/$APK"
           python scripts/check-apk.py "deliverables/$APK"
           python scripts/verify-release.py "deliverables/$APK" --expected-package com.chasmet.quizanglais.preview --metadata-out "deliverables/${APK}.json"
           cd deliverables
@@ -143,11 +143,11 @@ jobs:
           printf '%s' "$KEYSTORE" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
           chmod 600 "$ANDROID_KEYSTORE_PATH"
           trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
-          (cd android && gradle --no-daemon :app:assembleRelease)
+          (cd android && gradle --no-daemon :app:assembleDirectRelease)
           mkdir -p previous-release primary-deliverables
           gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir previous-release
           APK="Anglais-Plus-v${VERSION}.apk"
-          cp android/app/build/outputs/apk/release/app-release.apk "primary-deliverables/$APK"
+          cp android/app/build/outputs/apk/direct/release/app-direct-release.apk "primary-deliverables/$APK"
           python scripts/verify-release.py "primary-deliverables/$APK" previous-release --metadata-out "primary-deliverables/${APK}.json"
           python scripts/check-apk.py "primary-deliverables/$APK"
           (cd primary-deliverables && sha256sum "$APK" > "${APK}.sha256")

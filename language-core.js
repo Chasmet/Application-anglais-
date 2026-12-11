@@ -20,6 +20,8 @@
     languages: ['Languages', 'Idiomas', 'Langues', 'اللغات', 'Sprachen', 'Làkk yi'],
     learner: ['Learner', 'Estudiante', 'Apprenant', 'المتعلم', 'Lernende Person', 'Jàngkat'],
     me: ['Me', 'Yo', 'Moi', 'أنا', 'Ich', 'Man'],
+    profile2: ['Profile 2','Perfil 2','Profil 2','الملف ٢','Profil 2','Porofil 2'],
+    profile3: ['Profile 3','Perfil 3','Profil 3','الملف ٣','Profil 3','Porofil 3'],
     progress: ['My progress', 'Mi progreso', 'Ma progression', 'تقدمي', 'Mein Fortschritt', 'Sama jëm kanam'],
     streak: ['day streak', 'días seguidos', 'jours de suite', 'أيام متتالية', 'Tage in Folge', 'bés yu toppante'],
     goal: ['Daily goal', 'Objetivo diario', 'Objectif du jour', 'هدف اليوم', 'Tagesziel', 'Li ñu bëgg matal tey'],
@@ -115,6 +117,8 @@
   const profiles=['Moi','Yvane','Nelvin'];
   if (!profiles.includes(profile)) profile='Moi';
   function t(key, language=pair.source) { const i=codes.indexOf(language);return strings[key]?.[i] || strings[key]?.[2] || key; }
+  // Stable historical IDs keep existing progress; only their public labels change.
+  function profileLabel(value=profile) { return value==='Moi'?t('me'):value==='Yvane'?t('profile2'):t('profile3'); }
   function name(code, native=false) { const l=data.languages[code];return native?l.native:l.name; }
   function text(entry, code=pair.target) { return entry?.text?.[code] || ''; }
   function theme(id) { return themes[id]?.[codes.indexOf(pair.source)] || id; }
@@ -163,5 +167,5 @@
   function shuffle(items) {const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function applyLocale() {document.documentElement.lang=pair.source;document.documentElement.dir=data.languages[pair.source]?.dir||'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});}
   function phraseMarkup(value,code=pair.target,cls='') {return `<span class="${cls}" lang="${code}" dir="${data.languages[code]?.dir||'ltr'}">${escape(value)}</span>`;}
-  window.Lang={data,codes,t,name,text,theme,key,read,write,get pair(){return {...pair};},get profile(){return profile;},profiles,setPair,setProfile,progress,persistProgress,saveSession,session,clearSession,complete,mark,normalize,escape,shuffle,applyLocale,phraseMarkup,day};
+  window.Lang={data,codes,t,profileLabel,name,text,theme,key,read,write,get pair(){return {...pair};},get profile(){return profile;},profiles,setPair,setProfile,progress,persistProgress,saveSession,session,clearSession,complete,mark,normalize,escape,shuffle,applyLocale,phraseMarkup,day};
 })();

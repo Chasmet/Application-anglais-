@@ -40,28 +40,29 @@ def wolof_texts(corpus):
 
 
 with zipfile.ZipFile(sys.argv[1]) as apk:
+    prefix = 'base/assets/' if pathlib.Path(sys.argv[1]).suffix == '.aab' else 'assets/'
     names = set(apk.namelist())
     assert len(names) == len(apk.namelist()), 'Duplicate ZIP members in APK'
     for suffix in ('*.html', '*.js', '*.css'):
         for source in pathlib.Path('.').glob(suffix):
-            name = 'assets/' + source.name
+            name = prefix + source.name
             assert name in names, f'Missing asset: {source}'
             assert apk.read(name) == source.read_bytes(), f'Stale packaged asset: {source}'
     for required in ('index.html', 'course.html', 'legacy-home.html', 'language-content.js',
                      'language-core.js', 'language-home.js', 'language-course.js', 'language.css'):
-        assert 'assets/' + required in names, f'Missing multilingual asset: {required}'
+        assert prefix + required in names, f'Missing multilingual asset: {required}'
     audio = pathlib.Path('audio')
     if audio.exists():
         for source in audio.rglob('*'):
             if source.is_file():
-                assert 'assets/' + source.as_posix() in names, f'Missing audio asset: {source}'
+                assert prefix + source.as_posix() in names, f'Missing audio asset: {source}'
 
-    content_bytes = apk.read('assets/language-content.js')
+    content_bytes = apk.read(prefix + 'language-content.js')
     match = re.search(r'window\.LANGUAGE_CONTENT\s*=\s*(\{.*\})\s*;\s*$',
                       content_bytes.decode('utf-8'), re.DOTALL)
     assert match, 'Packaged language corpus must expose its JSON data'
     corpus = json.loads(match[1])
-    manifest_path = 'assets/audio/wo/manifest.json'
+    manifest_path = prefix + 'audio/wo/manifest.json'
     assert manifest_path in names, 'Wolof audio manifest missing'
     manifest = json.loads(apk.read(manifest_path))
     assert manifest.get('language') == 'wo-SN', 'Incorrect bundled audio language'
@@ -74,7 +75,7 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
         assert isinstance(text, str) and text.strip(), 'Audio clip has no lesson text'
         assert isinstance(path, str) and re.fullmatch(r'audio/wo/[a-zA-Z0-9_-]+\.(?:mp3|wav|ogg)', path), f'Invalid clip path: {path}'
         assert isinstance(digest, str) and re.fullmatch(r'[0-9a-f]{64}', digest), f'Invalid clip SHA-256: {path}'
-        name = 'assets/' + path
+        name = prefix + path
         assert name in names, f'Wolof lesson clip missing from APK: {path}'
         key = normalized(text)
         assert key not in lookup or lookup[key] == path, f'Conflicting Wolof audio entries: {text}'

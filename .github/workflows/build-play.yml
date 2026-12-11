@@ -1,0 +1,189 @@
+name: Préparer Parloya pour Google Play
+on:
+  push:
+    branches: [work/parloya-play]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: parloya-play-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  ANDROID_BUILD_TOOLS_VERSION: '36.0.0'
+  PLAY_PACKAGE: com.sync30.parloya
+  PLAY_VERSION: '5.0.0'
+  PLAY_VERSION_CODE: '27'
+  UPLOAD_CERT_SHA256: 28eb1fc170329f4abdfa7727426f73dc591fa505e1845569e88e3eafe29e1679
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm}
+      - run: npm ci --ignore-scripts
+      - run: npm run check && npm test
+      - run: python -m py_compile scripts/*.py
+      - run: bash -n scripts/smoke-android.sh
+  graphics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Installer le moteur de rendu des visuels
+        run: |
+          npm install --prefix "$RUNNER_TEMP/parloya-graphics" --ignore-scripts playwright@1.58.2 sharp@0.34.5
+          node "$RUNNER_TEMP/parloya-graphics/node_modules/playwright/cli.js" install --with-deps chromium --only-shell
+      - name: Produire les visuels de la fiche
+        run: CODEX_PRIMARY_RUNTIME_NODE_MODULES="$RUNNER_TEMP/parloya-graphics/node_modules" node play-store/graphics/render-graphics.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parloya-web-graphics
+          path: play-store/graphics/*
+          if-no-files-found: error
+  play:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier la disponibilité de la clé upload dédiée
+        env:
+          STORE: ${{ secrets.PARLOYA_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.PARLOYA_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PARLOYA_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.PARLOYA_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$STORE" || -z "$STORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
+            echo '::error::Signature Play bloquée : les quatre GitHub Secrets PARLOYA_KEYSTORE_BASE64, PARLOYA_KEYSTORE_PASSWORD, PARLOYA_KEY_ALIAS et PARLOYA_KEY_PASSWORD doivent être présents.'
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Restaurer le pack vocal wolof validé
+        id: wolof-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: audio/wo
+          key: wolof-audio-v1-${{ runner.os }}-${{ hashFiles('language-content.js', 'scripts/generate-wolof-audio.py', 'scripts/requirements-wolof-audio.txt', 'audio/wo/THIRD_PARTY_NOTICES.md') }}
+      - name: Générer le pack vocal si le corpus a changé
+        if: steps.wolof-cache.outputs.cache-hit != 'true'
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          command -v ffmpeg
+          command -v ffprobe
+          python -m venv "$RUNNER_TEMP/wolof-venv"
+          "$RUNNER_TEMP/wolof-venv/bin/python" -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          "$RUNNER_TEMP/wolof-venv/bin/python" -m pip install --disable-pip-version-check -r scripts/requirements-wolof-audio.txt
+          "$RUNNER_TEMP/wolof-venv/bin/python" scripts/generate-wolof-audio.py
+      - name: Conserver le corpus vocal complet
+        if: steps.wolof-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: audio/wo
+          key: ${{ steps.wolof-cache.outputs.cache-primary-key }}
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.13', cache-read-only: false}
+      - name: Installer bundletool épinglé
+        run: |
+          curl --fail --location --retry 3 https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar --output "$RUNNER_TEMP/bundletool.jar"
+          printf '378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584  %s\n' "$RUNNER_TEMP/bundletool.jar" | sha256sum --check
+      - name: Construire l’AAB signé et son APK universel
+        env:
+          PARLOYA_KEYSTORE_BASE64: ${{ secrets.PARLOYA_KEYSTORE_BASE64 }}
+          PARLOYA_KEYSTORE_PATH: ${{ runner.temp }}/parloya-upload.p12
+          PARLOYA_KEYSTORE_PASSWORD: ${{ secrets.PARLOYA_KEYSTORE_PASSWORD }}
+          PARLOYA_KEY_ALIAS: ${{ secrets.PARLOYA_KEY_ALIAS }}
+          PARLOYA_KEY_PASSWORD: ${{ secrets.PARLOYA_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$PARLOYA_KEYSTORE_BASE64" && test -n "$PARLOYA_KEYSTORE_PASSWORD" && test -n "$PARLOYA_KEY_ALIAS" && test -n "$PARLOYA_KEY_PASSWORD"
+          umask 077
+          printf '%s' "$PARLOYA_KEYSTORE_BASE64" | base64 --decode > "$PARLOYA_KEYSTORE_PATH"
+          printf '%s' "$PARLOYA_KEYSTORE_PASSWORD" > "$RUNNER_TEMP/parloya-store-password"
+          printf '%s' "$PARLOYA_KEY_PASSWORD" > "$RUNNER_TEMP/parloya-key-password"
+          trap 'rm -f "$PARLOYA_KEYSTORE_PATH" "$RUNNER_TEMP/parloya-store-password" "$RUNNER_TEMP/parloya-key-password"' EXIT
+          for attempt in 1 2 3; do
+            if (cd android && gradle --no-daemon --max-workers=2 :app:testDirectDebugUnitTest :app:bundlePlayRelease :app:assemblePlayDebug :app:lintPlayRelease) 2>&1 | tee play-gradle-build.log; then
+              break
+            fi
+            if ! python -c 'import pathlib,re,sys; sys.exit(0 if re.search(r"Too Many Requests|status code 429|HTTP[^\n]* 429", pathlib.Path("play-gradle-build.log").read_text()) else 1)' || [[ "$attempt" == '3' ]]; then
+              exit 1
+            fi
+            sleep 30
+          done
+          mkdir -p play-deliverables
+          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab "play-deliverables/Parloya-${PLAY_VERSION}.aab"
+          java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle="play-deliverables/Parloya-${PLAY_VERSION}.aab" --output="$RUNNER_TEMP/parloya.apks" --mode=universal --ks="$PARLOYA_KEYSTORE_PATH" --ks-key-alias="$PARLOYA_KEY_ALIAS" --ks-pass="file:$RUNNER_TEMP/parloya-store-password" --key-pass="file:$RUNNER_TEMP/parloya-key-password"
+          unzip -p "$RUNNER_TEMP/parloya.apks" universal.apk > "play-deliverables/Parloya-${PLAY_VERSION}-universal.apk"
+      - name: Valider manifeste, signatures, contenu et alignement 16 Ko
+        run: |
+          AAB="play-deliverables/Parloya-${PLAY_VERSION}.aab"
+          APK="play-deliverables/Parloya-${PLAY_VERSION}-universal.apk"
+          python scripts/check-play-bundle.py "$AAB" --bundletool "$RUNNER_TEMP/bundletool.jar" --expected-package "$PLAY_PACKAGE" --expected-version "$PLAY_VERSION" --expected-version-code "$PLAY_VERSION_CODE" --expected-cert-sha256 "$UPLOAD_CERT_SHA256" --report "${AAB}.json"
+          python scripts/check-apk.py "$AAB"
+          python scripts/check-apk.py "$APK"
+          python scripts/check-native-pages.py "$AAB" --report "${AAB}.native.json"
+          python scripts/check-native-pages.py "$APK" --report "${APK}.native.json"
+          "$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS_VERSION/zipalign" -c -P 16 -v 4 "$APK"
+          python scripts/verify-release.py "$APK" --expected-package "$PLAY_PACKAGE" --expected-version "$PLAY_VERSION" --expected-version-code "$PLAY_VERSION_CODE" --expected-cert-sha256 "$UPLOAD_CERT_SHA256" --play-release --metadata-out "${APK}.json"
+          (cd play-deliverables && sha256sum ./*.aab ./*.apk > SHA256SUMS)
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: python -m pip install --disable-pip-version-check websocket-client==1.8.0
+      - name: Tester les six langues et l’APK de publication sur Android 16
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SMOKE_PACKAGE: com.sync30.parloya.preview
+          SMOKE_APK: android/app/build/outputs/apk/play/debug/app-play-debug.apk
+          SMOKE_VERSION: 5.0.0-preview
+          SMOKE_CHANNEL: play
+          SMOKE_REQUIRE_16K: '1'
+          PLAY_RELEASE_APK: play-deliverables/Parloya-5.0.0-universal.apk
+        with:
+          api-level: 36
+          target: google_apis_ps16k
+          arch: x86_64
+          ram-size: 2048M
+          heap-size: 256M
+          disable-animations: true
+          script: bash scripts/smoke-android.sh && python scripts/smoke-play-release.py
+      - name: Conserver uniquement les livrables Play validés
+        uses: actions/upload-artifact@v4
+        with:
+          name: Parloya-5.0.0-code27-Play
+          path: play-deliverables/
+          if-no-files-found: error
+      - name: Conserver les preuves de test et captures réelles
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Parloya-5.0.0-code27-preuves
+          path: |
+            android/app/build/reports/
+            android-smoke*.png
+            android-smoke*.xml
+            android-smoke*.log
+            play-smoke*.png
+            play-smoke*.xml
+            play-smoke*.json
+            play-smoke*.log
+          if-no-files-found: warn

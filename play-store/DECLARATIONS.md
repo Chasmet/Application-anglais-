@@ -1,0 +1,108 @@
+# Parloya — éléments pour les déclarations Google Play
+
+**État : préparé le 11 décembre 2026 à partir du code, sans soumission de formulaire par ce document.**
+
+Application : **Parloya : 6 langues en jeu**. Éditeur : **Sync 30 Numérique**. Package public prévu : `com.sync30.parloya`. Variante concernée : `playRelease`. Les comportements d’une APK directe ou d’une préversion à package distinct ne doivent pas être recopiés dans la déclaration de la version Play.
+
+La compilation, le manifeste fusionné, le contenu de l’AAB signé et les parcours sur appareil doivent confirmer ces constats avant de soumettre. Le présent audit décrit le code préparé ; il n’atteste ni une validation Google ni une publication.
+
+## 1. Identité, accès et modèle commercial
+
+| Rubrique | Élément factuel à reprendre |
+| --- | --- |
+| Nom | Parloya : 6 langues en jeu — 26 caractères |
+| Catégorie proposée | Enseignement / Éducation, application d’apprentissage des langues |
+| Publicité | Aucune publicité ni SDK publicitaire trouvé dans l’application |
+| Accès | Tous les exercices sont accessibles sans compte, connexion, code, abonnement ou approbation extérieure |
+| Accès au microphone | Facultatif ; refuser la permission n’empêche pas les activités écrites |
+| Achat intégré | Aucun Billing SDK, achat intégré ni abonnement dans le code préparé |
+| Prix du téléchargement | Choix commercial distinct à renseigner par l’éditeur ; aucun prix n’est fixé dans ces fichiers |
+| Compte utilisateur | Aucun compte Parloya en ligne ; les profils sont des emplacements locaux de progression |
+| Assistance | skypieachannel@gmail.com |
+| Site | https://sync30.onrender.com/numerique/ |
+| Confidentialité | https://sync30.onrender.com/numerique/parloya/confidentialite.html |
+| Conditions | https://sync30.onrender.com/numerique/parloya/conditions-utilisation.html |
+
+Les pages légales doivent être accessibles publiquement en HTTPS, sans connexion, dans le navigateur et depuis les réglages de l’application. Les fichiers HTML fournis ne chargent ni script, ni police, ni média externe.
+
+## 2. Données et flux réellement présents
+
+| Donnée ou fonction | Traitement observé dans la variante Play | Conservation / destinataire | Preuve dans le dépôt |
+| --- | --- | --- | --- |
+| Préférences et progression | Langues, profil, points, résultats, révisions et reprise de séance | `localStorage` de la WebView privée, sans synchronisation applicative | `language-core.js`, `learning-core.js`, `language-course.js` |
+| Profils | Libellés visibles « Moi », « Profil 2 », « Profil 3 », traduits selon la langue ; aucun nom réel demandé | Identifiants historiques internes conservés pour ne pas casser les sauvegardes | `language-core.js`, `learning-core.js`, tests `parloya-public.test.cjs` |
+| Prise vocale de réécoute | Capture demandée par l’utilisateur, limite 60 secondes ; arrêt à la navigation / mise en arrière-plan | Dernière prise valide dans le cache privé ; pas de téléversement, pas dans l’export JSON | `LocalRecordingManager.java`, `MainActivity.java`, `audio-controller.js` |
+| Reconnaissance vocale | `createOnDeviceSpeechRecognizer` uniquement dans Play ; exige Android 12+ et un service local disponible ; absence ou erreur → clavier / réécoute | Texte retourné traité par l’exercice sur l’appareil, pas de reconnaissance distante activée | `MainActivity.java` : `recognitionAvailable`, `ensureSpeechRecognizer`, `startNativeRecognition` |
+| Texte lu à voix haute | Play exclut les voix nécessitant le réseau et les voix non installées ; vérifie aussi la voix réellement activée après `setVoice` | Traitement par la voix locale Android ; pas de repli réseau | `MultilingualAudioManager.java` : `usable`, `speakWithVoice` |
+| Saisies personnelles possibles | Le convertisseur numérique accepte une saisie ; un ancien favori ou une sauvegarde restaurée peut contenir du texte libre | La restriction TTS locale est globale dans Play et couvre également ces textes | `chiffres.js`, `academie.js`, `learning-core.js`, `MultilingualAudioManager.java` |
+| Audio wolof | Extraits intégrés et index local | Lecture des assets puis cache privé | `audio/wo/manifest.json`, `MultilingualAudioManager.java` |
+| Voix anglaise Kokoro | Modèle et ressources embarqués ; wrapper sans client réseau ; dépendance KokoroJokobee 1.1.0 examinée lors de la préparation | Synthèse et cache audio sur l’appareil | `KokoroTtsManager.java`, `android/app/build.gradle` |
+| Sauvegarde choisie | Export / import JSON par sélecteur de documents Android ; restauration confirmée par l’utilisateur | Destination choisie, éventuellement un fournisseur cloud ; fichier lisible, sans prise audio | `BackupManager.java`, `learning-core.js`, `settings.js` |
+| Sauvegarde Android | `android:allowBackup="true"` | Android peut sauvegarder / restaurer des données selon les réglages système ; cache exclu de la sauvegarde automatique standard | `android/app/src/main/AndroidManifest.xml`, documentation Android [4] |
+| Mise à jour Play | Le bouton ouvre la fiche Play ; aucune recherche GitHub ni installation externe dans le gestionnaire compilé pour Play | Google Play et l’application qui ouvre la fiche | `android/app/src/play/.../UpdateManager.java`, `settings.js` |
+| Liens et assistance | Ouverture volontaire du site, de la politique ou d’un courriel ; pages HTTPS externes ouvertes hors de la WebView applicative | Navigateur, Play, service de courrier et hébergeur selon l’action choisie | `MainActivity.java`, `settings.html` |
+| Analytique / publicité / identifiants publicitaires | Aucun collecteur d’audience, SDK publicitaire, identifiant publicitaire ou remontée automatique de plantage trouvé dans le code préparé | Aucun serveur applicatif de ce type | Revue des dépendances Gradle, des permissions et des appels réseau Web / natifs |
+
+L’application principale déclare `INTERNET` et `RECORD_AUDIO`. La présence d’une permission Internet ne prouve pas une collecte. Inversement, l’absence d’un appel réseau dans le JavaScript ne suffirait pas à exclure les SDK et les moteurs vocaux : leurs chemins natifs sont inclus dans cet audit. `REQUEST_INSTALL_PACKAGES` est exclue de la variante Play ; contrôler son absence dans le manifeste final.
+
+## 3. Sécurité des données : réponse préparée
+
+**Conclusion du code préparé : aucune collecte applicative de données utilisateur hors de l’appareil n’est identifiée dans la variante Play.** Il n’y a pas de serveur de progression, de téléversement audio ni de repli vocal distant. Selon les définitions Google Play [1], le traitement effectué uniquement sur l’appareil n’est pas à déclarer comme une collecte.
+
+Cette conclusion repose sur les gardes Play effectivement compilées. Ne pas l’appliquer à une variante directe qui permet un moteur vocal distant. La reconnaissance vocale Play ne repose pas sur une simple préférence hors ligne envoyée à un service ordinaire : le code sélectionne l’API dédiée sur l’appareil [2]. La synthèse filtre le critère réseau exposé par chaque voix [3].
+
+Pour l’export, l’utilisateur choisit délibérément un fichier et un fournisseur. La notice dans les réglages l’informe qu’un emplacement cloud peut transférer ce fichier. Examiner ce cas avec l’exception Google de transfert attendu, déclenché par l’utilisateur [1] ; ne pas assimiler cet export à une synchronisation silencieuse. La sauvegarde système est expliquée séparément dans la politique. L’éditeur ne reçoit aucune copie par défaut.
+
+Réponses préparées, à confronter au libellé exact de Console :
+
+- Collecte ou partage applicatif de données personnelles : **non identifié pour le code Play audité**, sous réserve du binaire final et de l’examen des exceptions ci-dessus.
+- Compte créé dans l’application : **non**. Les profils ne sont pas des comptes en ligne.
+- Suppression : effacement des données dans Android ; copies exportées et sauvegardes système à gérer séparément. L’éditeur ne peut pas effacer à distance une progression qu’il ne reçoit pas.
+- Chiffrement en transit : ne pas inventer une garantie globale ni cocher une certification qui n’a pas été obtenue. La réponse dépend des questions effectivement affichées après déclaration de l’absence de collecte.
+- Audit de sécurité indépendant : aucune certification déclarée par ce travail.
+
+Les échanges d’assistance volontairement envoyés par courriel relèvent du traitement d’assistance décrit dans la politique. La déclaration doit être réévaluée si un formulaire intégré, une synchronisation, de l’analytique, de la publicité ou un moteur audio distant est ajouté.
+
+## 4. Public cible et enfants
+
+Le produit contient des exercices de vocabulaire, d’alphabet et de lecture, plusieurs profils locaux, un mode d’interface enfant dans les anciens écrans anglais et des activités de conversation plus avancées. Il est donc conçu pour un **public mixte comprenant des enfants lecteurs, des adolescents et des adultes**, conformément au projet.
+
+L’éditeur doit sélectionner les tranches d’âge qu’il vise effectivement. Proposition cohérente à examiner dans Console : **6–8, 9–12, 13–15, 16–17 et 18 ans et plus**, avec accompagnement possible pour les plus jeunes. Les exercices demandent de lire des consignes ; une conception spécifique pour les moins de 6 ans n’est pas établie par cet audit. Ne pas élargir les tranches uniquement pour augmenter la visibilité [5].
+
+La présence d’enfants parmi les publics cibles rend les règles Families pertinentes [6]. Les faits utiles sont : absence de publicité, d’identifiant publicitaire, de réseau social, de messagerie, de publication publique des voix et de collecte d’identité ; microphone facultatif ; audio local dans Play. Le bouton « Mode enfant » change la présentation et n’est pas un système de contrôle parental. La permission Android reste demandée avant le microphone.
+
+## 5. Classification IARC : faits à reporter au questionnaire
+
+La classification finale est calculée par le questionnaire et les organismes compétents ; aucun âge PEGI, IARC ou label « approuvé par les enseignants » n’est attribué dans les éléments préparés [7].
+
+| Sujet | Constat à reprendre sans transformer ce tableau en réponses automatiques |
+| --- | --- |
+| Nature | Apprentissage des langues avec jeux de mots et exercices pédagogiques |
+| Communication entre utilisateurs | Aucune messagerie, aucun chat, aucun contenu publié par d’autres utilisateurs |
+| Partage public | Aucun partage public d’enregistrement ou de profil ; seul l’export personnel de progression est proposé |
+| Argent réel / hasard | Aucun pari, mise, récompense monétaire ou mécanisme de casino |
+| Publicité / achats intégrés | Aucun dans la version décrite ; téléchargement payant éventuel traité à part |
+| Contenu sensible | La revue du corpus n’a trouvé ni scène sexuelle, ni violence graphique, ni langage injurieux ; des mots et dialogues courants concernent notamment la santé, la pharmacie et la vie quotidienne |
+| Santé | Les exemples de vocabulaire médical servent à apprendre une langue ; aucun diagnostic, suivi médical ou conseil clinique personnalisé |
+| Localisation | Aucune permission ni fonctionnalité de localisation |
+| Accès Internet | Liens externes vers l’éditeur, les documents légaux et Google Play ; pas de navigateur libre intégré ni de flux de contenu utilisateur |
+
+Lire chaque question et ses exemples dans le formulaire en cours. Les questions qui portent sur les liens externes, la génération de contenu ou le contenu sensible peuvent avoir un libellé plus précis que ces rubriques. Conserver le récapitulatif et le classement effectivement obtenus après soumission.
+
+## 6. Contrôles effectués et contrôles restants
+
+**Effectué côté Web :** noms Parloya cohérents ; profils visibles génériques ; identifiants et format de sauvegarde conservés ; liens légaux présents ; interface Play sans téléchargement d’APK ; limites de la fiche contrôlées ; quatre tests publics ajoutés, suite combinée de 65 tests JS passée. Les documents légaux sont autonomes, sans ressource de suivi externe.
+
+**À confirmer sur l’artefact final et dans Console :** package et certificat signés, versionCode, manifeste fusionné, exécution locale des deux chemins vocaux, absence d’updater externe Play, accès public des deux URL légales, fiche et visuels réels, tranches d’âge et résultat IARC, prix et pays, téléchargement / mise à jour par la piste interne. L’état réel de chaque étape doit être consigné dans les notes CHK par le responsable de publication.
+
+## Sources primaires consultées le 11 décembre 2026
+
+1. Google Play, définitions de collecte, de partage et cas particuliers : https://support.google.com/googleplay/android-developer/answer/10787469?hl=en
+2. Android, `SpeechRecognizer`, dont reconnaissance sur l’appareil : https://developer.android.com/reference/android/speech/SpeechRecognizer
+3. Android, `Voice.isNetworkConnectionRequired()` : https://developer.android.com/reference/android/speech/tts/Voice#isNetworkConnectionRequired()
+4. Android, Auto Backup : https://developer.android.com/identity/data/autobackup
+5. Google Play, public cible et tranches d’âge : https://support.google.com/googleplay/android-developer/answer/9867159
+6. Google Play, Families : https://support.google.com/googleplay/android-developer/answer/9893335
+7. Google Play, questionnaire et classification du contenu : https://support.google.com/googleplay/android-developer/answer/9859655?hl=en
+
+Les constats de fonctionnement ci-dessus proviennent du dépôt ; les sources externes définissent les cadres de déclaration. Ils doivent être actualisés si le code ou les questions de Console changent.

@@ -59,6 +59,10 @@ def read(apk, build_tools):
     with apk.open('rb') as file:
         digest = hashlib.file_digest(file, 'sha256').hexdigest()
     return {'package': package, 'versionCode': int(code), 'versionName': version, 'certificateSha256': certs,
+            'targetSdk': int(re.search(r"targetSdkVersion:'(\d+)'", badging)[1]),
+            'debuggable': 'application-debuggable' in badging,
+            'label': (re.search(r"application-label:'([^']*)'", badging) or [None, ''])[1],
+            'permissions': sorted(set(re.findall(r"uses-permission(?:-sdk-\d+)?: name='([^']+)'", badging))),
             'fileName': apk.name, 'sizeBytes': apk.stat().st_size, 'sha256': digest,
             'buildToolsVersion': build_tools.name}
 
@@ -69,9 +73,13 @@ def main():
     parser.add_argument('previous', type=pathlib.Path, nargs='?')
     parser.add_argument('--expected-package', default='com.chasmet.quizanglais')
     parser.add_argument('--metadata-out', type=pathlib.Path)
+    parser.add_argument('--expected-version')
+    parser.add_argument('--expected-version-code', type=int)
+    parser.add_argument('--expected-cert-sha256')
+    parser.add_argument('--play-release', action='store_true')
     args = parser.parse_args()
     # Match the version installed by CI; never silently select a newer SDK tool.
-    build_tools_version = os.environ.get('ANDROID_BUILD_TOOLS_VERSION', '35.0.0')
+    build_tools_version = os.environ.get('ANDROID_BUILD_TOOLS_VERSION', '36.0.0')
     require(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', build_tools_version),
             'Invalid ANDROID_BUILD_TOOLS_VERSION')
     build_tools = pathlib.Path(os.environ['ANDROID_HOME']) / 'build-tools' / build_tools_version
@@ -81,11 +89,19 @@ def main():
     new = read(args.apk, build_tools)
     require(new['package'] == args.expected_package, 'Wrong package name')
     config = pathlib.Path('android/app/build.gradle').read_text()
-    expected = re.search(r"versionName '([^']+)'", config)[1]
-    if args.expected_package.endswith('.preview'):
+    expected = args.expected_version or re.search(r"versionName '([^']+)'", config)[1]
+    if not args.expected_version and args.expected_package.endswith('.preview'):
         expected += '-preview'
     require(new['versionName'] == expected, 'Unexpected APK version')
-    require(new['versionCode'] == int(re.search(r'versionCode (\d+)', config)[1]), 'Unexpected APK versionCode')
+    expected_code = args.expected_version_code or int(re.search(r'versionCode (\d+)', config)[1])
+    require(new['versionCode'] == expected_code, 'Unexpected APK versionCode')
+    if args.expected_cert_sha256:
+        require(new['certificateSha256'] == [args.expected_cert_sha256.lower().replace(':', '')], 'Unexpected upload certificate')
+    if args.play_release:
+        require(new['targetSdk'] >= 36, 'Play requires target SDK 36 or later')
+        require(not new['debuggable'], 'Play release must not be debuggable')
+        require(new['label'] == 'Parloya', 'Wrong Play application label')
+        require('android.permission.REQUEST_INSTALL_PACKAGES' not in new['permissions'], 'External APK installation permission in Play release')
     new['previousSignatureVerified'] = False
     if args.previous is not None:
         previous = [read(path, build_tools) for path in args.previous.glob('*.apk')]

@@ -1,7 +1,7 @@
 {
-  "name": "Sync 30 Langues",
-  "short_name": "Sync 30 Langues",
-  "description": "Apprends anglais, espagnol, français, arabe, allemand et wolof. Quiz, dialogues, audio et progression par parcours.",
+  "name": "Parloya : 6 langues en jeu",
+  "short_name": "Parloya",
+  "description": "Anglais, espagnol, français, arabe, allemand et wolof : des jeux, des voix et des parcours à ton rythme.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,9 +10,7 @@
   "background_color": "#101524",
   "theme_color": "#101524",
   "categories": [
-    "education",
-    "kids",
-    "language"
+    "education"
   ],
   "icons": [
     {

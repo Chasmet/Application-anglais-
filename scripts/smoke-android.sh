@@ -8,7 +8,10 @@ capture() {
   adb forward --remove tcp:9222 >/dev/null 2>&1 || true
 }
 trap capture EXIT
-adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+SMOKE_APK="${SMOKE_APK:-android/app/build/outputs/apk/direct/debug/app-direct-debug.apk}"
+SMOKE_PACKAGE="${SMOKE_PACKAGE:-com.chasmet.quizanglais.preview}"
+export SMOKE_PACKAGE
+adb install -r "$SMOKE_APK"
 adb logcat -c
-adb shell am start -W -n com.chasmet.quizanglais.preview/com.chasmet.quizanglais.MainActivity
+adb shell am start -W -n "$SMOKE_PACKAGE/com.chasmet.quizanglais.MainActivity"
 python scripts/smoke-android.py

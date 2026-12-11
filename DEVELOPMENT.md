@@ -1,4 +1,20 @@
-# Développement et livraison — Sync 30 Langues
+# Développement et livraison — Parloya
+
+## Canal Google Play en préparation
+
+La branche de publication est `work/parloya-play`. Le workflow `.github/workflows/build-play.yml` construit la variante **play**, package `com.sync30.parloya`, version `5.0.0` / code `27`. Il exige les secrets dédiés `PARLOYA_KEYSTORE_BASE64`, `PARLOYA_KEYSTORE_PASSWORD`, `PARLOYA_KEY_ALIAS` et `PARLOYA_KEY_PASSWORD` ; leurs valeurs restent hors du dépôt et des journaux.
+
+La clé d’importation est un PKCS12 chiffré, alias `parloya-upload`. Son certificat public SHA-256 est `28eb1fc170329f4abdfa7727426f73dc591fa505e1845569e88e3eafe29e1679`. Le certificat de distribution Google Play sera distinct s’il est généré par Play App Signing ; ne pas confondre les deux.
+
+L’environnement Play utilise Java 17, API/build-tools 36, AGP 8.11.1 et Gradle 8.13. La dépendance ONNX de cette variante est fixée à 1.22.0 pour l’alignement natif 16 Ko. Les sources d’auto-installation d’APK et leur permission appartiennent seulement à la variante **direct**.
+
+Le workflow vérifie les sources Web, le manifeste de l’AAB, les signatures, les contenus embarqués, les alignements natifs et le comportement dans un émulateur Android 36 à pages de 16 Ko. L’APK release est générée à partir de l’AAB via bundletool, puis installée séparément de la variante debug. La réussite effective et les liens des exécutions doivent être consignés dans `CHK-NOTES.md` ; la présence de ce workflow ne vaut pas résultat de test.
+
+Après la création des flavors, les anciennes commandes génériques deviennent explicites : `:app:assembleDirectDebug`, `:app:testDirectDebugUnitTest`, `:app:lintDirectDebug` pour le canal personnel ; `:app:bundlePlayRelease`, `:app:assemblePlayDebug` et `:app:lintPlayRelease` pour le canal Play. Les passages ci-dessous décrivent la livraison antérieure et son environnement.
+
+---
+
+## Historique — livraison de l’APK de test
 
 ## Référence de la livraison vérifiée
 

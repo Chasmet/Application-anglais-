@@ -1,4 +1,22 @@
-# Notes de reprise — Sync 30 Langues
+# Notes de reprise — Parloya : 6 langues en jeu
+
+## Préparation Google Play autorisée — 11 décembre 2026
+
+L’éditeur a validé l’APK `5.0.0-beta.1-preview`, puis accepté le nom commercial **Parloya : 6 langues en jeu** et demandé de commencer sa mise en ligne sur Google Play. Les mentions historiques « validation en attente » ci-dessous décrivent la livraison antérieure ; elles ne constituent plus un blocage ni une demande de confirmation à renouveler. Cette acceptation ne prouve pas un test détaillé de toutes les voix ou du microphone physique.
+
+- Éditeur public : **Sync 30 Numérique**.
+- Compte Play relu : **Organisation**, identifiant `6943961586606925576`.
+- Package public préparé : `com.sync30.parloya` ; création dans la Console en cours, non encore confirmée.
+- Modèle préparé : application payante au téléchargement, conformément à l’intention de vente ; aucun prix Parloya n’a encore été validé.
+- Identité prévue : `5.0.0` / versionCode `27`, canal Play distinct des packages historiques et de l’APK de test.
+- Politique de confidentialité prévue : `https://sync30.onrender.com/numerique/parloya/confidentialite.html` ; mise en ligne non encore confirmée.
+- Nouvelle clé d’importation dédiée créée, RSA 4096 / PKCS12 chiffré, alias public `parloya-upload` ; sauvegarde chiffrée privée conservée hors dépôt.
+- Certificat d’importation SHA-256 : `28eb1fc170329f4abdfa7727426f73dc591fa505e1845569e88e3eafe29e1679`.
+- Secrets GitHub à configurer et vérifier : `PARLOYA_KEYSTORE_BASE64`, `PARLOYA_KEYSTORE_PASSWORD`, `PARLOYA_KEY_ALIAS`, `PARLOYA_KEY_PASSWORD`. Ne jamais en écrire les valeurs dans le dépôt, les rapports ou les journaux.
+
+**EN COURS :** adaptation API 36, séparation des mises à jour Play/GitHub, dépendances natives compatibles 16 Ko, audio local dans le canal Play, fiche et déclarations. **Aucun AAB Parloya compilé, importé ou soumis n’est encore attesté à ce point de reprise.**
+
+---
 
 **Dernière mise à jour : 11 décembre 2026 — heure de Paris.**
 

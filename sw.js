@@ -1,4 +1,4 @@
-const CACHE_NAME='quiz-anglais-v26-multilingual';
+const CACHE_NAME='quiz-anglais-v27-parloya';
 const FILES=[
 './course.html','./legacy-home.html','./language-content.js','./language-core.js','./language-home.js','./language-course.js','./language.css',
 './learning-core.js','./audio-controller.js','./speech-evaluation.js','./learning-accessibility.css','./','./index.html','./classic.html','./settings.html','./settings.js',

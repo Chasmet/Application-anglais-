@@ -4,6 +4,7 @@ CDP is exposed only by the debug test build. This does not substitute for checki
 voice quality, microphone recognition or a signed upgrade on the owner's phone.
 """
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -11,13 +12,17 @@ import time
 import urllib.request
 import websocket
 
-PACKAGE = 'com.chasmet.quizanglais.preview'
+PACKAGE = os.environ.get('SMOKE_PACKAGE', 'com.chasmet.quizanglais.preview')
+PLAY = os.environ.get('SMOKE_CHANNEL') == 'play'
 
 def adb(*args):
     return subprocess.check_output(['adb', *args], text=True)
 
 pid = adb('shell', 'pidof', PACKAGE).strip()
 assert pid, 'Android process did not start'
+page_size = int(adb('shell', 'getconf', 'PAGE_SIZE').strip())
+if os.environ.get('SMOKE_REQUIRE_16K') == '1':
+    assert page_size == 16384, 'The emulator must actually use 16 KB memory pages'
 adb('forward', 'tcp:9222', 'localabstract:webview_devtools_remote_' + pid)
 for _ in range(60):
     try:
@@ -139,16 +144,27 @@ for module in sorted(modules):
 
 # The native bridge reports the real packaged version and returns its updater state.
 navigate('settings.html')
-version = re.search(r"versionName '([^']+)'", pathlib.Path('android/app/build.gradle').read_text())[1] + '-preview'
+version = os.environ.get('SMOKE_VERSION') or re.search(r"versionName '([^']+)'", pathlib.Path('android/app/build.gradle').read_text())[1] + '-preview'
 wait_for('document.querySelector("#currentVersion")?.textContent===' + json.dumps(version), 'native app version')
 assert evaluate('AndroidUpdater.getCurrentVersion()') == version
-click('#checkUpdate')
-wait_for('!document.querySelector("#checkUpdate").disabled', 'updater callback', timeout=30)
-assert evaluate('document.querySelector("#updateStatus").textContent').strip()
+assert evaluate('AndroidUpdater.isPlayStoreBuild()') is PLAY
+if PLAY:
+    assert evaluate('AndroidUpdater.isAutoCheckEnabled()') is False
+    assert evaluate('AndroidSpeech.isOnDeviceOnly()') is True
+    assert evaluate('AndroidTTS.isLocalOnly()') is True
+    assert evaluate('document.querySelector("#checkUpdate").textContent.includes("Google Play")')
+    assert evaluate('document.querySelector("#directUpdateOptions").hidden')
+    assert evaluate('document.querySelector("#downloadUpdate").hidden')
+else:
+    click('#checkUpdate')
+    wait_for('!document.querySelector("#checkUpdate").disabled', 'updater callback', timeout=30)
+    assert evaluate('document.querySelector("#updateStatus").textContent').strip()
 assert_clean()
 
 # Check bundled Wolof audio actually goes through Android playback without depending on installed TTS.
 wait_for('JSON.parse(AndroidTTS.getAvailableLanguages()).length===6', 'six native language statuses')
+if PLAY:
+    assert evaluate('JSON.parse(AndroidTTS.getAvailableLanguages()).every(v=>v.localOnly&&!v.requiresNetwork)')
 wait_for('JSON.parse(AndroidTTS.getLanguageStatus("wo-SN")).bundledCount>0', 'Wolof bundled voice')
 evaluate("""(() => {AndroidTTS.stop();window.__smokeVoice={};const oldStart=window.onNativeTtsStarted,oldFinish=window.onNativeTtsFinished;window.onNativeTtsStarted=id=>{if(id==='ci-wolof')window.__smokeVoice.started=true;if(oldStart)oldStart(id)};window.onNativeTtsFinished=(id,status)=>{if(id==='ci-wolof')window.__smokeVoice.status=status;if(oldFinish)oldFinish(id,status)};AndroidTTS.speakRequest('Naka nga def?',0.82,'wo-SN','ci-wolof');})()""")
 wait_for('window.__smokeVoice.status', 'native Wolof playback completion', timeout=30)
@@ -181,5 +197,7 @@ pathlib.Path('android-smoke.log').write_text(log)
 assert 'FATAL EXCEPTION' not in log, log
 assert 'Uncaught ReferenceError' not in log, log
 assert 'Uncaught TypeError' not in log, log
+if PLAY:
+    assert 'ONNX native runtime loaded: 1.22.0' in log, 'Native JNI runtime was not loaded on the 16 KB test device'
 ws.close()
-print('Android 35 verified: six languages, source selection, RTL, shared modules, native updater, Wolof playback, original English reading and reload persistence')
+print('Android verified:', PACKAGE, 'page size', page_size, 'six languages, source selection, RTL, shared modules, correct distribution updater, Wolof playback, original English reading and reload persistence')

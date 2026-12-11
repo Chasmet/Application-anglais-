@@ -99,7 +99,7 @@ public final class MultilingualAudioManager {
     }
     private boolean usable(Voice voice, Locale locale, boolean offlineOnly) {
         if (voice == null || voice.getLocale() == null || !locale.getLanguage().equals(voice.getLocale().getLanguage())) return false;
-        if (offlineOnly && voice.isNetworkConnectionRequired()) return false;
+        if ((offlineOnly || BuildConfig.PLAY_DISTRIBUTION) && voice.isNetworkConnectionRequired()) return false;
         Set<String> features = voice.getFeatures();
         return features == null || !features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
     }
@@ -127,7 +127,11 @@ public final class MultilingualAudioManager {
             out.put("voice", clips > 0 ? "Wolof · audio des leçons" : voice == null ? "Voix à installer" : voice.getName());
             out.put("quality", voice == null ? 0 : voice.getQuality());
             out.put("requiresNetwork", clips == 0 && voice != null && voice.isNetworkConnectionRequired());
-            out.put("message", clips > 0 ? "Audio wolof embarqué pour les leçons" : voice != null ? "Voix disponible" : ready ? "Aucune voix dans cette langue sur cet appareil" : "Initialisation des voix");
+            out.put("localOnly", BuildConfig.PLAY_DISTRIBUTION);
+            out.put("message", clips > 0 ? "Audio wolof embarqué pour les leçons" : voice != null
+                    ? (BuildConfig.PLAY_DISTRIBUTION ? "Voix locale disponible" : "Voix disponible")
+                    : ready ? (BuildConfig.PLAY_DISTRIBUTION ? "Installe une voix hors ligne pour cette langue dans les réglages Android" : "Aucune voix dans cette langue sur cet appareil")
+                    : "Initialisation des voix");
         } catch (Exception ignored) { }
         return out;
     }
@@ -157,10 +161,12 @@ public final class MultilingualAudioManager {
         if (tts.setVoice(voice) != TextToSpeech.SUCCESS) { failVoice(utteranceId); return; }
         // Never allow an engine to silently fall back to a different language.
         Voice actual = tts.getVoice();
-        if (actual == null || !currentLocale.getLanguage().equals(actual.getLocale().getLanguage())) { finish("unavailable"); return; }
+        if (!usable(actual, currentLocale, false)) { finish("unavailable"); return; }
         selectedVoice = voice; ttsStarted = false; tts.setPitch(1f); tts.setSpeechRate(currentRate);
         utteranceId = currentId + ":" + generation + ":" + (triedOffline ? "offline" : "primary");
-        if (tts.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, utteranceId) == TextToSpeech.ERROR) failVoice(utteranceId);
+        android.os.Bundle parameters = new android.os.Bundle();
+        if (BuildConfig.PLAY_DISTRIBUTION) parameters.putString(TextToSpeech.Engine.KEY_FEATURE_EMBEDDED_SYNTHESIS, "true");
+        if (tts.speak(phrase, TextToSpeech.QUEUE_FLUSH, parameters, utteranceId) == TextToSpeech.ERROR) failVoice(utteranceId);
         final String expected = utteranceId;
         if (voice.isNetworkConnectionRequired()) main.postDelayed(() -> {
             if (!released && !expected.isEmpty() && expected.equals(utteranceId) && !ttsStarted) {

@@ -28,7 +28,7 @@ public final class BackupManager {
             if (!"AnglaisPlus".equals(data.optString("app")) || data.optInt("schema") != 1) throw new Exception();
             busy = true; pendingExport = json;
             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json");
-            intent.putExtra(Intent.EXTRA_TITLE, "AnglaisPlus-sauvegarde.json"); activity.startActivityForResult(intent, EXPORT);
+            intent.putExtra(Intent.EXTRA_TITLE, BuildConfig.PLAY_DISTRIBUTION ? "Parloya-sauvegarde.json" : "AnglaisPlus-sauvegarde.json"); activity.startActivityForResult(intent, EXPORT);
         } catch (Exception error) { busy = false; reply("onBackupStatus", "Impossible d’ouvrir l’export."); }
     }
     public void importData() {

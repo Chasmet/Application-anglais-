@@ -59,12 +59,19 @@ public class MainActivity extends Activity {
     };
     private String pendingRecognitionLang = "en-US";
     private boolean recognitionBusy = false;
+    private android.window.OnBackInvokedCallback platformBackCallback;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        NativeRuntimeCheck.verify();
+        if (Build.VERSION.SDK_INT >= 33 && BuildConfig.PLAY_DISTRIBUTION) {
+            platformBackCallback = this::handleBackNavigation;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, platformBackCallback);
+        }
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
@@ -204,7 +211,11 @@ public class MainActivity extends Activity {
     private void ensureSpeechRecognizer() {
         if (speechRecognizer != null) return;
         final int requestGeneration = recognitionGeneration;
-        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+        if (BuildConfig.PLAY_DISTRIBUTION && Build.VERSION.SDK_INT >= 31) {
+            speechRecognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
+        } else {
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+        }
         speechRecognizer.setRecognitionListener(new RecognitionListener() {
             @Override public void onReadyForSpeech(Bundle params) { if (requestGeneration == recognitionGeneration) evaluate("if(window.onNativeSpeechState)window.onNativeSpeechState(\"listening\");"); }
             @Override public void onBeginningOfSpeech() { }
@@ -227,17 +238,31 @@ public class MainActivity extends Activity {
         for (String value : values) if (locale.getLanguage().equals(Locale.forLanguageTag(value.replace('_', '-')).getLanguage())) return true;
         return false;
     }
+    private boolean recognitionAvailable() {
+        if (BuildConfig.PLAY_DISTRIBUTION) {
+            return Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this);
+        }
+        return SpeechRecognizer.isRecognitionAvailable(this);
+    }
     private void startNativeRecognition(String language) {
         Locale locale = MultilingualAudioManager.localeFor(language);
         if (locale == null) { sendSpeechError("Langue de reconnaissance non prise en charge."); return; }
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) { sendSpeechError("Reconnaissance vocale non disponible sur ce téléphone. Tu peux répondre au clavier."); return; }
+        if (!recognitionAvailable()) {
+            sendSpeechError(BuildConfig.PLAY_DISTRIBUTION
+                    ? "La reconnaissance vocale locale nécessite Android 12 ou plus et un moteur compatible installé. Tu peux utiliser le clavier ou t’enregistrer et te réécouter, sans envoi de ta voix."
+                    : "Reconnaissance vocale non disponible sur ce téléphone. Tu peux répondre au clavier.");
+            return;
+        }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             pendingRecognitionLang = locale.toLanguageTag();
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
             return;
         }
         if (recognitionBusy) return;
-        stopAllAudio(); cancelRecognition(); ensureSpeechRecognizer(); recognitionBusy = true;
+        stopAllAudio(); cancelRecognition();
+        try { ensureSpeechRecognizer(); }
+        catch (Exception unavailable) { sendSpeechError("Le moteur vocal local n’est pas disponible. Le clavier et la réécoute restent utilisables."); return; }
+        recognitionBusy = true;
         final int requestGeneration = recognitionGeneration;
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
@@ -245,6 +270,7 @@ public class MainActivity extends Activity {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, locale.toLanguageTag());
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+        if (BuildConfig.PLAY_DISTRIBUTION) intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
         Runnable listen = () -> {
             if (requestGeneration != recognitionGeneration || speechRecognizer == null || destroyed) return;
             try { speechRecognizer.startListening(intent); }
@@ -255,7 +281,8 @@ public class MainActivity extends Activity {
                 speechRecognizer.checkRecognitionSupport(intent, getMainExecutor(), new RecognitionSupportCallback() {
                     @Override public void onSupportResult(RecognitionSupport support) {
                         if (requestGeneration != recognitionGeneration) return;
-                        boolean supported = containsLanguage(support.getInstalledOnDeviceLanguages(), locale) || containsLanguage(support.getOnlineLanguages(), locale);
+                        boolean supported = containsLanguage(support.getInstalledOnDeviceLanguages(), locale)
+                                || (!BuildConfig.PLAY_DISTRIBUTION && containsLanguage(support.getOnlineLanguages(), locale));
                         if (supported) listen.run();
                         else sendSpeechError("Reconnaissance non disponible pour cette langue sur cet appareil. Tu peux écouter puis répondre au clavier.");
                     }
@@ -276,6 +303,7 @@ public class MainActivity extends Activity {
     }
 
     public final class TtsBridge {
+        @JavascriptInterface public boolean isLocalOnly() { return BuildConfig.PLAY_DISTRIBUTION; }
         @JavascriptInterface public void speak(String text, float rate) { MainActivity.this.speakRequest(text, rate, "en-US", "legacy-" + System.nanoTime()); }
         @JavascriptInterface public void speakWithLanguage(String text, float rate, String language) { MainActivity.this.speakRequest(text, rate, language, "legacy-" + System.nanoTime()); }
         @JavascriptInterface public void speakRequest(String text, float rate, String language, String id) { if (id != null) MainActivity.this.speakRequest(text, rate, language, id); }
@@ -326,10 +354,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean hasRecording() { return localRecording != null && localRecording.hasRecording(); }
         @JavascriptInterface public void startRecognition(final String language) { runOnUiThread(() -> startNativeRecognition(language)); }
         @JavascriptInterface public void cancelRecognition() { runOnUiThread(MainActivity.this::cancelRecognition); }
-        @JavascriptInterface public boolean isAvailable() { return SpeechRecognizer.isRecognitionAvailable(MainActivity.this); }
+        @JavascriptInterface public boolean isAvailable() { return recognitionAvailable(); }
+        @JavascriptInterface public boolean isOnDeviceOnly() { return BuildConfig.PLAY_DISTRIBUTION; }
     }
 
     public final class UpdateBridge {
+        @JavascriptInterface public boolean isPlayStoreBuild() { return BuildConfig.PLAY_DISTRIBUTION; }
         @JavascriptInterface public String getCurrentVersion() { return updateManager == null ? BuildConfig.VERSION_NAME : updateManager.getCurrentVersion(); }
         @JavascriptInterface public boolean isAutoCheckEnabled() { return updateManager != null && updateManager.isAutoCheckEnabled(); }
         @JavascriptInterface public void setAutoCheckEnabled(boolean enabled) { if (updateManager != null) updateManager.setAutoCheckEnabled(enabled); }
@@ -347,7 +377,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    // Play API 33+ uses platformBackCallback; this override is required by
+    // Android 7–12 and the preserved direct variant. Lint cannot infer flavors.
+    @SuppressLint("GestureBackNavigation")
     public void onBackPressed() {
+        handleBackNavigation();
+    }
+
+    private void handleBackNavigation() {
         final WebView current = webView;
         final String currentUrl = current == null ? null : current.getUrl();
         final String page = currentUrl == null ? null : Uri.parse(currentUrl).getLastPathSegment();
@@ -381,6 +418,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         destroyed = true;
+        if (Build.VERSION.SDK_INT >= 33 && platformBackCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(platformBackCallback);
+            platformBackCallback = null;
+        }
         if (backupManager != null) backupManager.release();
         recognitionBusy = false;
         if (speechRecognizer != null) {

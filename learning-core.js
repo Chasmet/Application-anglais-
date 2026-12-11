@@ -18,6 +18,8 @@
     const value = read('learning_profile', null) || localStorage.getItem('academy_profile') || 'Yvane';
     return ['Yvane', 'Nelvyn', 'Nelvin'].includes(value) ? value : 'Yvane';
   }
+  // Compatibility IDs are never shown as personal names in the public interface.
+  function profileLabel(value=profile()) { return value==='Yvane'?'Profil 2':'Profil 3'; }
   function setProfile(value) {
     if (!['Yvane', 'Nelvyn', 'Nelvin'].includes(value)) return;
     write('learning_profile', value); localStorage.setItem('academy_profile', value);
@@ -66,7 +68,7 @@
     daily.count = (Number(daily.count) || 0) + points; write(dailyKey, daily);
     return true;
   }
-  window.LearningStore = { read, write, day, profile, setProfile, saveSession, getSession, clearSession, exportData, validateBackup, importData, markActivity };
+  window.LearningStore = { read, write, day, profile, profileLabel, setProfile, saveSession, getSession, clearSession, exportData, validateBackup, importData, markActivity };
   const size = read('learning_text_size', 'normal');
   document.documentElement.dataset.textSize = size === 'large' ? 'large' : 'normal';
   document.addEventListener('DOMContentLoaded', () => {

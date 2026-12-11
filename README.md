@@ -1,4 +1,18 @@
-# Sync 30 Langues
+# Parloya : 6 langues en jeu
+
+## Préparation de la publication Google Play
+
+L’éditeur **Sync 30 Numérique** a validé l’APK de test puis autorisé la préparation Google Play sous le nom **Parloya : 6 langues en jeu** le 11 décembre 2026.
+
+La variante publique prévue est `com.sync30.parloya`, version `5.0.0` / code `27`, sur la branche `work/parloya-play`. Elle utilise une clé d’importation dédiée, Android API 36, des bibliothèques natives compatibles 16 Ko et les mises à jour Google Play. Les variantes historiques `com.chasmet.quizanglais` et `com.chasmet.quizanglais.preview` conservent leurs identités et leurs données.
+
+Les voix et la reconnaissance de la variante Play sont locales ; une voix Android doit être installée pour les langues concernées. Les clips wolof et le moteur anglais intégré sont conservés. Les profils visibles sont génériques, avec conservation des identifiants de sauvegarde existants.
+
+La [fiche française](play-store/fiche-fr.md), la [confidentialité](play-store/politique-confidentialite.md), les [conditions d’utilisation](play-store/conditions-utilisation.md) et les [éléments de déclaration](play-store/DECLARATIONS.md) sont préparés. Le modèle envisagé est payant au téléchargement ; le prix n’est pas encore fixé. **La préparation des sources ne prouve ni la compilation d’un AAB, ni son import, ni une publication.** Consulter [CHK-NOTES.md](CHK-NOTES.md) pour l’état vérifié.
+
+---
+
+## Livraison historique validée — Sync 30 Langues Test
 
 Application Android d’apprentissage des langues éditée par **Sync 30 Numérique**. Cette évolution de l’application Anglais+ propose six langues, un accueil avec des drapeaux et un parcours commun pour chaque sens d’apprentissage.
 

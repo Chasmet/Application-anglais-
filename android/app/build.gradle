@@ -4,7 +4,8 @@ plugins {
 
 android {
     namespace 'com.chasmet.quizanglais'
-    compileSdk 35
+    compileSdk 36
+    buildToolsVersion '36.0.0'
 
     defaultConfig {
         applicationId 'com.chasmet.quizanglais'
@@ -19,7 +20,7 @@ android {
     }
 
     signingConfigs {
-        release {
+        directRelease {
             if (System.getenv('ANDROID_KEYSTORE_PATH')) {
                 storeFile file(System.getenv('ANDROID_KEYSTORE_PATH'))
                 storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
@@ -27,20 +28,47 @@ android {
                 keyPassword System.getenv('ANDROID_KEY_PASSWORD')
             }
         }
+        playRelease {
+            storeType 'PKCS12'
+            if (System.getenv('PARLOYA_KEYSTORE_PATH')) {
+                storeFile file(System.getenv('PARLOYA_KEYSTORE_PATH'))
+                storePassword System.getenv('PARLOYA_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('PARLOYA_KEY_ALIAS')
+                keyPassword System.getenv('PARLOYA_KEY_PASSWORD')
+            }
+        }
+    }
+    flavorDimensions 'distribution'
+    productFlavors {
+        direct {
+            dimension 'distribution'
+            signingConfig signingConfigs.directRelease
+            buildConfigField 'boolean', 'PLAY_DISTRIBUTION', 'false'
+        }
+        play {
+            dimension 'distribution'
+            applicationId 'com.sync30.parloya'
+            targetSdk 36
+            versionCode 27
+            versionName '5.0.0'
+            resValue 'string', 'app_name', 'Parloya'
+            signingConfig signingConfigs.playRelease
+            buildConfigField 'boolean', 'PLAY_DISTRIBUTION', 'true'
+        }
     }
     buildTypes {
         debug {
             applicationIdSuffix '.preview'
             versionNameSuffix '-preview'
-            resValue 'string', 'app_name', 'Sync 30 Langues Test'
         }
         release {
-            signingConfig signingConfigs.release
+            debuggable false
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
+    packaging { jniLibs { useLegacyPackaging false } }
     androidResources { noCompress 'onnx' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
@@ -48,12 +76,28 @@ android {
 dependencies {
     testImplementation 'junit:junit:4.13.2'
     implementation 'com.jokobee:jokobeetts:1.1.0'
+    // 1.20's JNI bridge is only 4 KB-aligned. The 1.22 Android AAR's
+    // arm64-v8a and x86_64 LOAD segments were verified at 16 KB.
+    playImplementation 'com.microsoft.onnxruntime:onnxruntime-android:1.22.0'
     implementation 'androidx.core:core:1.13.1'
+}
+
+tasks.register('validatePlaySigning') {
+    doLast {
+        ['PARLOYA_KEYSTORE_PATH', 'PARLOYA_KEYSTORE_PASSWORD', 'PARLOYA_KEY_ALIAS', 'PARLOYA_KEY_PASSWORD'].each {
+            if (!System.getenv(it)) throw new GradleException("Missing release signing input: ${it}")
+        }
+        if (!file(System.getenv('PARLOYA_KEYSTORE_PATH')).isFile()) throw new GradleException('Play upload keystore is unavailable')
+    }
+}
+tasks.configureEach {
+    if (name in ['validateSigningPlayRelease', 'packagePlayRelease', 'signPlayReleaseBundle']) dependsOn 'validatePlaySigning'
 }
 
 def webRoot = rootProject.projectDir.parentFile
 tasks.register('syncWebAssets', Copy) {
     from(webRoot) {
+        include '*.html', '*.js', '*.css'
         include 'language-content.js', 'language-core.js', 'language-home.js', 'language-course.js', 'language.css', 'course.html', 'legacy-home.html', 'audio/**',
                 'learning-core.js', 'audio-controller.js', 'speech-evaluation.js', 'learning-accessibility.css', 'index.html', 'classic.html', 'adult.html', 'adult-conversation.html', 'adult-training.html', 'adult-oral.html', 'passive-oral.html', 'settings.html',
                 'adult.css', 'adult-oral.css', 'adult-data.js', 'adult-conversation.js', 'adult-training.js', 'adult-scenarios-160.js', 'adult-oral.js', 'passive-oral.js', 'settings.js',
