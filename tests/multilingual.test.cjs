@@ -192,3 +192,13 @@ test('after hands-free advancement, replay buttons and pager match the visible o
  assert.match(p.d.querySelector('.oral-pager > span').textContent,new RegExp('^'+(index+1)+'/'));
  p.d.querySelector('.oral-controls [data-say]').click();assert.equal(p.calls.filter(c=>c.id).at(-1).text,visible,'replay must speak the phrase currently shown');
 });
+
+
+test('Android Back leaves an activity before leaving the course and saves an unfinished quiz',async t=>{
+ const p=await page(t),controller=p.w.LanguageCourse,L=p.w.Lang;
+ assert.equal(p.w.appBack(),false,'course home delegates Back to native navigation');
+ for(const mode of MODULES){controller.open(mode);assert.equal(p.d.getElementById('courseHome').hidden,true);assert.equal(p.w.appBack(),true,mode+' consumes one Back');assert.equal(p.d.getElementById('courseHome').hidden,false);assert.equal(p.d.getElementById('activityView').hidden,true);assert.equal(p.w.appBack(),false,'a second Back leaves the course');}
+ start(p,'reading',5);answer(p,true);const saved=clone(controller.getSession());const stops=p.calls.filter(c=>c.stop).length;
+ assert.equal(p.w.appBack(),true);assert.ok(p.calls.filter(c=>c.stop).length>stops,'Back stops active playback');assert.equal(controller.getSession(),null);assert.deepEqual(clone(L.session()),saved,'leaving saves the exact question and score');
+ assert.equal(p.w.appBack(),false);controller.resume();assert.equal(controller.getSession().index,1,'return resumes after the answered question');assert.equal(controller.getSession().score,saved.score);
+});

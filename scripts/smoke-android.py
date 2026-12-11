@@ -115,6 +115,13 @@ for target_code in ('en', 'es', 'fr', 'ar', 'de', 'wo'):
     wait_for('document.querySelector("#continueQuestion")', 'next question button')
     click('#continueQuestion')
     assert_clean()
+    if target_code == 'wo':
+        # Real Android Back must first close the activity, then leave the course.
+        adb('shell', 'input', 'keyevent', '4')
+        wait_for('location.pathname.endsWith("/course.html")&&!document.querySelector("#courseHome").hidden&&document.querySelector("#activityView").hidden', 'Android Back returns to course home')
+        adb('shell', 'input', 'keyevent', '4')
+        wait_for('location.pathname.endsWith("/index.html")&&document.querySelectorAll("#languageGrid button[data-language]").length===6', 'second Android Back returns to language selection')
+        assert_clean()
     print('Android course verified:', source_code, '->', target_code, flush=True)
 
 # Each shared module renders from the installed APK, including the Wolof course.

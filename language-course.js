@@ -163,6 +163,6 @@
   $('backToCourse').onclick=home;$('courseProfile').onchange=e=>{stop();L.setProfile(e.target.value);level=L.read(L.key('level'),'debutant');oralIndex=Number(L.read(L.key('oralPosition'),0))||0;renderHome();};$('courseLevel').onchange=e=>{level=e.target.value;L.write(L.key('level'),level);oralIndex=0;renderHome();};
   $('resumeSession').onclick=e=>{e.preventDefault();resume();};$('reversePair').onclick=()=>{const p=L.pair;L.setPair(p.target,p.source);level=L.read(L.key('level'),'debutant');oralIndex=Number(L.read(L.key('oralPosition'),0))||0;home();};$('viewProgress').onclick=()=>open('progress');
   // Exposed only as a screen controller, also used by Android's Back handling.
-  window.appBack=home;window.LanguageCourse={open,home,resume,beginQuiz,buildRound,getSession:()=>quiz};
+  window.appBack=()=>{if(!active)return false;home();return true;};window.LanguageCourse={open,home,resume,beginQuiz,buildRound,getSession:()=>quiz};
   oralIndex=Number(L.read(L.key('oralPosition'),0))||0;renderHome();if(new URLSearchParams(location.search).has('resume'))resume();
 })();

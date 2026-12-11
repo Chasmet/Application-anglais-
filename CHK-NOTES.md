@@ -30,7 +30,8 @@ La base de code précédemment auditée était `4.1.0` / `25`. La Release stable
 - Onze activités communes : parcours, quiz avec audio, lecture seule, vocabulaire, chiffres/alphabet, grammaire/verbes, conversations, oral, révision, défi quotidien et point de départ.
 - Profils Moi/Yvane/Nelvin ; progression et séances séparées par profil et paire de langues.
 - XP, étoiles, erreurs, reprise et sauvegarde ; ateliers anglais historiques conservés via `legacy-home.html`.
-- Texte et interface adaptés au sens d’écriture arabe.
+- Texte et interface adaptés au sens d’écriture arabe ; rendu RTL contrôlé à 393 px sans dépassement horizontal.
+- Bouton Retour Android : fermeture de l’activité avant de quitter le cours, avec sauvegarde de la séance ; contrôle web réussi, contrôle natif prévu dans le smoke test.
 - Corpus vérifié dans le fichier de données : 200 mots, 92 phrases, 20 dialogues, 8 fiches grammaticales par cible, 6 verbes × 9 formes par langue, nombres 0–100 et alphabets.
 
 Les étapes pédagogiques ne correspondent pas à une certification CECRL. Le corpus est destiné aux essais d’une application d’initiation et nécessite une validation linguistique humaine avant une diffusion publique.
@@ -41,7 +42,7 @@ Les étapes pédagogiques ne correspondent pas à une certification CECRL. Le co
 - Espagnol, français, arabe et allemand : sélection d’une voix Android de la langue demandée, sans substitution silencieuse par une voix d’une autre langue.
 - Wolof : clips synthétiques intégrés à l’APK ; génération CPU via `scripts/generate-wolof-audio.py` et dépendances épinglées.
 - La chaîne wolof utilise le modèle SpeechT5 déclaré MIT et cite les données d’apprentissage CC BY 4.0. Révisions, auteurs et méthode figurent dans `audio/wo/THIRD_PARTY_NOTICES.md`.
-- Le nombre final de clips doit être relevé dans le manifeste généré après validation du corpus ; il n’est pas figé dans cette note.
+- Pack local vérifié : 510 entrées de manifeste, 481 MP3 distincts, environ 4,382 Mo. Les SHA-256 et la couverture des textes jouables correspondent au corpus. La CI doit reproduire et vérifier le pack réellement embarqué.
 - Présence de son, durées et couverture des textes sont des contrôles techniques. La prononciation, le rythme et le naturel restent à valider par un locuteur compétent.
 - Reconnaissance vocale : disponibilité et éventuel besoin de réseau dépendent du service Android. L’enregistrement local et la réécoute ne constituent pas une note automatique de prononciation.
 
@@ -66,10 +67,10 @@ Les bêtas sont publiées en **prerelease**, avec `latest=false`. Aucun ancien t
 | --- | --- | --- |
 | Modifications du code multilingue | FAIT dans la branche de travail | Commit final et URL |
 | Comptage du corpus | Vérifié dans le fichier de données | Version / hash du fichier |
-| Tests JavaScript locaux | TESTÉ : `npm run check` et 59 tests réussis | Résultat local communiqué lors de l’intégration ; à reproduire sur le commit CI |
+| Tests JavaScript locaux | TESTÉ : `npm run check` et 60 tests réussis | Résultat local communiqué lors de l’intégration ; à reproduire sur le commit CI |
 | Rendu mobile | TESTÉ sur une largeur de 393 px | Contrôle visuel local ; essai téléphone physique encore nécessaire |
 | Syntaxe des scripts et du workflow | Contrôlée pendant le développement | Contrôle final après intégration |
-| Génération complète du wolof | À vérifier sur le corpus final | Manifeste, couverture, résultat du script |
+| Génération complète du wolof | TESTÉ localement : 510 entrées, 481 MP3 ; lecture navigateur réussie | Contrôle du pack embarqué encore à confirmer dans la CI |
 | Compilation Android / JUnit / Lint | À vérifier dans la CI | Identifiant du run et résultat |
 | Présence de la signature historique | À vérifier dans la CI | Résultat booléen, jamais valeur des secrets |
 | Certificat de l’APK principale | À vérifier si elle est produite | Empreinte publique et comparaison avec référence |
@@ -96,7 +97,7 @@ Les APK sont conservées en artefacts avant les essais émulateur pour faciliter
 
 - Commit : **à renseigner**.
 - Workflow / run : **à renseigner**.
-- Résultat des tests locaux : **`npm run check` réussi ; 59 tests JavaScript réussis ; rendu mobile contrôlé à 393 px**.
+- Résultat des tests locaux : **`npm run check` réussi ; 60 tests JavaScript réussis ; rendu mobile contrôlé à 393 px**.
 - Résultat des tests Android / CI : **à renseigner**.
 - Variante réellement livrée : **à renseigner**.
 - Nom et taille de l’APK : **à renseigner**.

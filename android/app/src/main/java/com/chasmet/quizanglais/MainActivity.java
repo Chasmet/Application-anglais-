@@ -348,6 +348,16 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        final WebView current = webView;
+        final String currentUrl = current == null ? null : current.getUrl();
+        if (currentUrl != null && "course.html".equals(Uri.parse(currentUrl).getLastPathSegment())) {
+            current.evaluateJavascript("(function(){return typeof window.appBack==='function' && window.appBack()===true;})()", handled -> {
+                if (destroyed || webView != current || !currentUrl.equals(current.getUrl()) || "true".equals(handled)) return;
+                if (current.canGoBack()) current.goBack();
+                else current.loadUrl("file:///android_asset/index.html");
+            });
+            return;
+        }
         if (webView != null && webView.canGoBack()) { webView.goBack(); return; }
         if (webView != null && webView.getUrl() != null && webView.getUrl().endsWith("quiz.html")) { evaluate("if(window.appBack)window.appBack();"); return; }
         super.onBackPressed();

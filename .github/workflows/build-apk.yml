@@ -48,6 +48,13 @@ jobs:
         with:
           path: audio/wo
           key: wolof-audio-v1-${{ runner.os }}-${{ hashFiles('language-content.js', 'scripts/generate-wolof-audio.py', 'scripts/requirements-wolof-audio.txt', 'audio/wo/THIRD_PARTY_NOTICES.md') }}
+      - name: Installer les outils de conversion audio
+        if: steps.wolof-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          command -v ffmpeg
+          command -v ffprobe
       - name: Générer les voix wolof du corpus
         if: steps.wolof-cache.outputs.cache-hit != 'true'
         env:
