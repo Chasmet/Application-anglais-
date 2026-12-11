@@ -73,10 +73,20 @@ def capture(name):
 
 
 def main():
-    adb('install', '-r', APK)
+    build_type = adb('shell', 'getprop', 'ro.build.type').strip()
+    os_debuggable = adb('shell', 'getprop', 'ro.debuggable').strip()
+    fingerprint = adb('shell', 'getprop', 'ro.build.fingerprint').strip()
+    webview_details = adb('shell', 'dumpsys', 'webviewupdate')
+    pathlib.Path('play-smoke-webview.log').write_text(webview_details)
+    environment = {'buildType': build_type, 'debuggable': os_debuggable,
+                   'fingerprint': fingerprint, 'pageSize': int(adb('shell', 'getconf', 'PAGE_SIZE'))}
+    pathlib.Path('play-smoke-environment.json').write_text(json.dumps(environment, indent=2) + '\n')
+    if os.environ.get('SMOKE_REQUIRE_USER_BUILD') == '1':
+        assert build_type == 'user' and os_debuggable == '0', 'Release smoke requires a non-debug Android user image'
+    print(adb('install', '-r', APK), flush=True)
     adb('shell', 'am', 'force-stop', os.environ.get('SMOKE_PACKAGE', PACKAGE + '.preview'))
     adb('logcat', '-c')
-    adb('shell', 'am', 'start', '-W', '-n', PACKAGE + '/com.chasmet.quizanglais.MainActivity')
+    print(adb('shell', 'am', 'start', '-W', '-n', PACKAGE + '/com.chasmet.quizanglais.MainActivity'), flush=True)
     tree = wait_text('Apprendre l’espagnol')
     for language in ('anglais', 'espagnol', 'français', 'arabe', 'allemand', 'wolof'):
         assert language in labels(tree), 'Release language missing: ' + language
@@ -110,8 +120,6 @@ def main():
     sockets = adb('shell', 'cat', '/proc/net/unix')
     socket_present = any(line.split()[-1] == '@webview_devtools_remote_' + pid
                          for line in sockets.splitlines() if line.split())
-    build_type = adb('shell', 'getprop', 'ro.build.type').strip()
-    os_debuggable = adb('shell', 'getprop', 'ro.debuggable').strip()
     assert build_type in ('user', 'userdebug', 'eng'), 'Unknown Android build type: ' + build_type
     debug_os = build_type in ('userdebug', 'eng') and os_debuggable == '1'
     # Chromium forces DevTools on debug Android images and ignores the app's
@@ -130,11 +138,13 @@ def main():
         assert page_size == 16384, 'Release must be exercised on 16 KB pages'
     log = adb('logcat', '-d', '--pid=' + pid)
     pathlib.Path('play-smoke-release.log').write_text(log)
-    for failure in ('FATAL EXCEPTION', 'Uncaught ReferenceError', 'Uncaught TypeError', 'UnsatisfiedLinkError'):
+    for failure in ('FATAL EXCEPTION', 'Fatal signal', "crash wasn't handled",
+                    'Uncaught ReferenceError', 'Uncaught TypeError', 'UnsatisfiedLinkError'):
         assert failure not in log, log
     report = {'package': PACKAGE, 'apk': APK, 'apiLevel': int(adb('shell', 'getprop', 'ro.build.version.sdk')),
               'pageSize': page_size, 'appDebuggable': False, 'runAsDeniedAsNotDebuggable': True,
               'deviceBuildType': build_type, 'deviceDebuggable': os_debuggable,
+              'deviceFingerprint': fingerprint,
               'webViewDevtoolsSocketPresent': socket_present,
               'webViewDebuggingCheck': ('not_verifiable_on_debug_android_image' if debug_os
                                        else 'no_socket_on_non_debug_android_image'),
