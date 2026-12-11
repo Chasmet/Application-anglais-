@@ -1,29 +1,49 @@
 # Notes de reprise — Sync 30 Langues
 
-**Date de préparation : 11 décembre 2026 — heure de Paris.**
+**Dernière mise à jour : 11 décembre 2026 — heure de Paris.**
 
-Ce fichier décrit le code préparé et les validations à compléter. Il ne prouve pas qu’une APK a été compilée, publiée ou installée. Les champs de preuves doivent être remplis à partir des résultats réels de GitHub Actions et du test de l’éditeur.
+**FAIT :** la préversion `5.0.0-beta.1` a été compilée, testée sur émulateur Android 35 et publiée sur GitHub avec son APK, ses métadonnées et son SHA-256. La livraison vérifiée concerne uniquement l’application de test séparée. **Aucune version n’a été soumise ou publiée sur Google Play.** L’installation sur le téléphone de l’éditeur et la validation humaine des contenus et des voix restent à faire.
 
-## Identité et périmètre
+## Identité et traçabilité
 
 | Élément | Valeur |
 | --- | --- |
 | Application | Sync 30 Langues, évolution de l’application Anglais+ |
 | Éditeur | Sync 30 Numérique |
-| Dépôt | `Chasmet/Application-anglais-` |
+| Dépôt | [Chasmet/Application-anglais-](https://github.com/Chasmet/Application-anglais-) |
 | Branche de travail | `work/multilingual-5.0` |
-| Version préparée | `5.0.0-beta.1` |
-| versionCode préparé | `26` |
-| Package principal conservé | `com.chasmet.quizanglais` |
-| Package test | `com.chasmet.quizanglais.preview` |
-| Version Android du test | `5.0.0-beta.1-preview` |
-| Nom affiché du test | Sync 30 Langues Test |
+| Commit du code compilé | [`cf6df2e85089608156311556d6c0b09120a1ee78`](https://github.com/Chasmet/Application-anglais-/commit/cf6df2e85089608156311556d6c0b09120a1ee78) |
+| Version du code / versionCode | `5.0.0-beta.1` / `26` |
+| Package principal conservé | `com.chasmet.quizanglais` — aucune nouvelle APK principale livrée |
+| Package de l’APK livrée | `com.chasmet.quizanglais.preview` |
+| Version Android livrée | `5.0.0-beta.1-preview` |
+| Nom affiché | Sync 30 Langues Test |
+| Workflow final | [Run 48725891217](https://github.com/Chasmet/Application-anglais-/actions/runs/48725891217) — trois jobs réussis |
+| Préversion GitHub | [v5.0.0-beta.1](https://github.com/Chasmet/Application-anglais-/releases/tag/v5.0.0-beta.1) — publique, prerelease |
+| Dernière Release stable | `v3.9.1`, conservée comme `latest` |
 | Distribution demandée | APK à essayer par l’éditeur |
-| Google Play | Publication future, après validation explicite de l’éditeur |
+| Google Play | Aucune opération de publication effectuée ; préparation future après validation |
 
-La base de code précédemment auditée était `4.1.0` / `25`. La Release stable identifiée au démarrage était `3.9.1` : le workflow doit relire la référence distribuée et comparer ses métadonnées avant toute affirmation de compatibilité.
+La base de code précédemment auditée était `4.1.0` / `25`. La documentation finale est mise à jour après publication : son commit documentaire ne doit pas être confondu avec le commit de code compilé ci-dessus. Il est prévu avec `[skip ci]`, sans reconstruire ni déplacer le tag publié.
 
-## Objectif fonctionnel réalisé dans le code
+## Fichiers livrés et identité de l’APK
+
+- [Télécharger l’APK](https://github.com/Chasmet/Application-anglais-/releases/download/v5.0.0-beta.1/Sync30-Langues-v5.0.0-beta.1-preview.apk).
+- [Métadonnées vérifiées JSON](https://github.com/Chasmet/Application-anglais-/releases/download/v5.0.0-beta.1/Sync30-Langues-v5.0.0-beta.1-preview.apk.json).
+- [Fichier de contrôle SHA-256](https://github.com/Chasmet/Application-anglais-/releases/download/v5.0.0-beta.1/Sync30-Langues-v5.0.0-beta.1-preview.apk.sha256).
+
+| Propriété vérifiée | Valeur |
+| --- | --- |
+| Nom de fichier | `Sync30-Langues-v5.0.0-beta.1-preview.apk` |
+| Taille exacte | `229535269` octets |
+| SHA-256 de l’APK | `953a8a247e6d949dde1de88172bbbfb6578424b500b3d7a127fc4f2a0e4c2ce9` |
+| SHA-256 du certificat public | `525dab6161321b3024c94f46e44ec85631135b889463db8c887dcd6f6f077fb3` |
+| Package / versionCode | `com.chasmet.quizanglais.preview` / `26` |
+| Comparaison à une signature précédente | Non effectuée : signature historique absente, variante de test indépendante |
+
+L’APK téléchargée depuis la Release a été relue et son hash contrôlé. La copie locale livrée possède le même SHA-256. Ces empreintes sont publiques ; aucune clé privée ni valeur de secret ne figure dans les notes ou les assets de la Release.
+
+## Objectif fonctionnel réalisé
 
 - Accueil présentant anglais, espagnol, français, arabe, allemand et wolof.
 - Choix séparé de la langue parlée et de la langue à apprendre, soit 30 directions distinctes.
@@ -31,84 +51,78 @@ La base de code précédemment auditée était `4.1.0` / `25`. La Release stable
 - Profils Moi/Yvane/Nelvin ; progression et séances séparées par profil et paire de langues.
 - XP, étoiles, erreurs, reprise et sauvegarde ; ateliers anglais historiques conservés via `legacy-home.html`.
 - Texte et interface adaptés au sens d’écriture arabe ; rendu RTL contrôlé à 393 px sans dépassement horizontal.
-- Bouton Retour Android : fermeture de l’activité avant de quitter le cours, avec sauvegarde de la séance ; contrôle web réussi, contrôle natif prévu dans le smoke test.
-- Corpus vérifié dans le fichier de données : 200 mots, 92 phrases, 20 dialogues, 8 fiches grammaticales par cible, 6 verbes × 9 formes par langue, nombres 0–100 et alphabets.
+- Bouton Retour Android : retour de l’activité vers le cours, puis vers le choix des langues ; fermeture de la fenêtre de choix sans quitter l’accueil. Ces parcours ont été vérifiés dans l’APK installée sur émulateur.
+- Corpus vérifié : 200 mots, 92 phrases, 20 dialogues, 8 fiches grammaticales par cible, 6 verbes × 9 formes par langue, nombres 0–100 et alphabets.
 
-Les étapes pédagogiques ne correspondent pas à une certification CECRL. Le corpus est destiné aux essais d’une application d’initiation et nécessite une validation linguistique humaine avant une diffusion publique.
+Les étapes pédagogiques ne correspondent pas à une certification CECRL. Ce contenu d’initiation reste soumis à une validation linguistique humaine avant une publication sur le Store.
 
 ## Audio
 
 - Anglais : moteur Android correspondant à la langue, avec Kokoro hors ligne conservé comme option.
 - Espagnol, français, arabe et allemand : sélection d’une voix Android de la langue demandée, sans substitution silencieuse par une voix d’une autre langue.
-- Wolof : clips synthétiques intégrés à l’APK ; génération CPU via `scripts/generate-wolof-audio.py` et dépendances épinglées.
-- La chaîne wolof utilise le modèle SpeechT5 déclaré MIT et cite les données d’apprentissage CC BY 4.0. Révisions, auteurs et méthode figurent dans `audio/wo/THIRD_PARTY_NOTICES.md`.
-- Pack local vérifié : 510 entrées de manifeste, 481 MP3 distincts, environ 4,382 Mo. Les SHA-256 et la couverture des textes jouables correspondent au corpus. La CI doit reproduire et vérifier le pack réellement embarqué.
-- Présence de son, durées et couverture des textes sont des contrôles techniques. La prononciation, le rythme et le naturel restent à valider par un locuteur compétent.
-- Reconnaissance vocale : disponibilité et éventuel besoin de réseau dépendent du service Android. L’enregistrement local et la réécoute ne constituent pas une note automatique de prononciation.
+- Wolof : clips synthétiques intégrés à l’APK ; génération CPU via `scripts/generate-wolof-audio.py`, dépendances et révisions des modèles épinglées.
+- La chaîne wolof utilise le modèle SpeechT5 déclaré MIT et cite les données d’apprentissage CC BY 4.0. Révisions, auteurs et méthode figurent dans [la notice audio](audio/wo/THIRD_PARTY_NOTICES.md).
+- Pack complet vérifié dans la livraison : **510 entrées de manifeste, 481 MP3 distincts**, environ 4,382 Mo. La couverture des textes jouables et l’intégrité du pack embarqué ont été contrôlées.
+- Lecture native wolof réussie sur Android 35 pour « Naka nga def? », avec callbacks `started` puis `done`.
+- Ces contrôles techniques ne constituent pas une écoute humaine intégrale. Prononciation, rythme, naturel et qualité de toutes les voix restent à valider sur téléphone, notamment avec un locuteur wolof.
+- Reconnaissance vocale : disponibilité et éventuel besoin de réseau dépendent du service Android. L’enregistrement local et la réécoute ne constituent pas une note automatique de prononciation ; le microphone physique reste à tester.
+
+## Résultats vérifiés
+
+Les résultats CI ci-dessous correspondent au [run final 48725891217](https://github.com/Chasmet/Application-anglais-/actions/runs/48725891217) et à l’APK du commit indiqué.
+
+| Vérification | État et résultat |
+| --- | --- |
+| Vérification JavaScript | TESTÉ : `npm run check` réussi |
+| Tests JavaScript | TESTÉ : **61 tests réussis** |
+| Tests unitaires Android | TESTÉ : **4 tests JUnit réussis** |
+| Compilation de l’APK | TESTÉ : compilation Android réussie |
+| Android Lint | TESTÉ : **0 erreur, 7 avertissements** ; rapport conservé dans les artefacts du workflow |
+| Rendu mobile | TESTÉ : contrôle local à 393 px, dont l’arabe en RTL |
+| Pack wolof embarqué | TESTÉ : 481 MP3 / 510 entrées, pack complet |
+| Contenu et identité de l’APK | TESTÉ : fichiers embarqués, package, version, certificat et SHA-256 contrôlés |
+| Installation réelle sur émulateur | TESTÉ : APK installée et exécutée sous Android 35 |
+| Parcours multilingues | TESTÉ : six cours, choix des langues sources, onze modules, questions et corrections |
+| Navigation Retour | TESTÉ : activité → cours → accueil, et fermeture de la fenêtre de choix des langues |
+| Lecture wolof Android | TESTÉ : démarrage et fin confirmés par le pont natif |
+| Updater | TESTÉ : version native et retour de la recherche de mise à jour ; installation d’une mise à jour distincte non testée |
+| Ateliers anglais historiques | TESTÉ : parcours et exercice de lecture conservés |
+| Stockage | TESTÉ : persistance au rechargement ; migration depuis une ancienne APK principale non testée |
+| Publication GitHub | FAIT : prerelease publique, APK + JSON + SHA-256 présents |
+| Téléchargement de la Release | TESTÉ : hash du téléchargement et de la copie locale identiques à la valeur publiée |
+| Installation sur téléphone de l’éditeur | RESTANT À FAIRE |
+| Microphone physique et qualité sonore complète | RESTANT À FAIRE |
+| Publication Google Play | NON EFFECTUÉE |
 
 ## Signature et canal de livraison
 
-Le workflow inspecte uniquement la présence des secrets historiques suivants, sans afficher leur valeur :
+**BLOQUÉ pour une mise à jour du package principal :** la configuration de signature historique est absente. Aucune APK principale n’a donc été produite ou présentée comme une mise à jour compatible.
+
+Le workflow contrôle uniquement la présence des secrets suivants, sans afficher leur valeur :
 
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-Une APK principale ne peut être livrée comme mise à jour compatible qu’après comparaison de son certificat avec celui de la Release stable précédente. Package identique et versionCode supérieur sont également exigés.
+Une future APK principale ne pourra être livrée comme mise à jour compatible qu’après comparaison de son certificat avec celui de la Release stable précédente. Le package identique et un versionCode supérieur sont également exigés.
 
-En l’absence de signature historique vérifiable, la solution prévue est une APK `.preview` séparée. Sa signature debug est créée pour le build et sa pérennité n’est pas garantie. Ne pas annoncer une mise à jour en place de l’application principale ou d’une ancienne preview. Ne pas demander une désinstallation pour masquer une incompatibilité.
+La livraison actuelle utilise **une APK `.preview` séparée**. Sa clé debug est propre au build ; sa pérennité n’est pas garantie. Ne pas annoncer une mise à jour en place de l’application principale, d’une ancienne preview ou d’un futur build de test. L’updater refuse une signature incompatible. L’installation de cette variante ne remplace pas l’application principale ni ses données. Ne pas résoudre une incompatibilité par une désinstallation sans sauvegarde contrôlée.
 
-Les bêtas sont publiées en **prerelease**, avec `latest=false`. Aucun ancien tag ou APK publié n’est remplacé. L’updater distingue les canaux et refuse tout package, version ou certificat incompatible.
+La préversion a été publiée avec `latest=false` et la dernière stable reste `v3.9.1`. Aucun ancien tag ni APK n’a été remplacé.
 
-## État des preuves à compléter
+## Corrections techniques retenues
 
-| Vérification | État de cette note | Preuve à enregistrer |
-| --- | --- | --- |
-| Modifications du code multilingue | FAIT dans la branche de travail | Commit final et URL |
-| Comptage du corpus | Vérifié dans le fichier de données | Version / hash du fichier |
-| Tests JavaScript locaux | TESTÉ : `npm run check` et 60 tests réussis | Résultat local communiqué lors de l’intégration ; à reproduire sur le commit CI |
-| Rendu mobile | TESTÉ sur une largeur de 393 px | Contrôle visuel local ; essai téléphone physique encore nécessaire |
-| Syntaxe des scripts et du workflow | Contrôlée pendant le développement | Contrôle final après intégration |
-| Génération complète du wolof | TESTÉ localement : 510 entrées, 481 MP3 ; lecture navigateur réussie | Contrôle du pack embarqué encore à confirmer dans la CI |
-| Compilation Android / JUnit / Lint | À vérifier dans la CI | Identifiant du run et résultat |
-| Présence de la signature historique | À vérifier dans la CI | Résultat booléen, jamais valeur des secrets |
-| Certificat de l’APK principale | À vérifier si elle est produite | Empreinte publique et comparaison avec référence |
-| Certificat de l’APK preview | À vérifier sur l’artefact produit | Empreinte publique SHA-256 |
-| Parcours Android sur émulateur | À vérifier dans la CI | Logs, captures et résultat du smoke test |
-| Release GitHub et téléchargement | À vérifier après le build | Tag, URL, nom APK, taille et SHA-256 |
-| Installation sur téléphone de l’éditeur | NON TESTÉ | Retour utilisateur et version installée |
-| Prononciation et qualité des voix | NON VALIDÉES par écoute humaine complète | Retour par langue, notamment wolof |
-| Publication Google Play | NON EFFECTUÉE | Décision future après validation |
+- Installation explicite de FFmpeg avant la génération wolof, pour rendre le build indépendant des outils préinstallés du runner.
+- Lecture stricte des certificats `apksigner` dans les formats signataire numéroté et plage de SDK ; build-tools fixé à `35.0.0`, code retour obligatoire et diagnostics publics conservés en cas d’erreur.
+- Bouton Retour Android et contrôles du WebView ajustés puis vérifiés sur l’APK installée ; artefacts de test et rapports conservés.
 
-## Tests prévus dans le workflow
+## Reste à faire après livraison
 
-1. Vérifications et tests web sur l’état du commit.
-2. Génération et contrôle du corpus audio wolof.
-3. Compilation, tests unitaires Android et Lint.
-4. Vérification du contenu réel de l’APK, de son package, de sa version et de son certificat.
-5. Émulateur Android 35 : six cibles, choix des langues sources, RTL, questions et corrections, onze modules, pont natif de mise à jour, lecture wolof et ancien entraînement anglais.
-6. Contrôle du stockage au rechargement. Ce test n’est pas une preuve de migration depuis une ancienne APK de production.
-7. Publication d’une préversion et téléchargement indépendant pour vérifier les hashes.
+1. Installer cette APK de test sur le téléphone de l’éditeur et recueillir son acceptation ou ses corrections.
+2. Essayer les six langues et plusieurs sens d’apprentissage ; vérifier les consignes, les contenus arabes et wolof, les dialogues et les étapes de difficulté.
+3. Écouter les voix sur l’appareil, vérifier le microphone réel, la reconnaissance disponible, l’enregistrement et la réécoute ; tester les interruptions et le fonctionnement hors connexion.
+4. Vérifier l’export puis la restauration d’une sauvegarde sur téléphone et consigner le résultat.
+5. Préparer une publication Google Play seulement après validation : identité du produit, package public, signature durable, politique de confidentialité, SDK, permissions, déclarations, fiche et modèle de vente.
 
-Les APK sont conservées en artefacts avant les essais émulateur pour faciliter le diagnostic. La Release livrable reste conditionnée au succès des étapes obligatoires.
-
-## Champs de livraison finale
-
-- Commit : **à renseigner**.
-- Workflow / run : **à renseigner**.
-- Résultat des tests locaux : **`npm run check` réussi ; 60 tests JavaScript réussis ; rendu mobile contrôlé à 393 px**.
-- Résultat des tests Android / CI : **à renseigner**.
-- Variante réellement livrée : **à renseigner**.
-- Nom et taille de l’APK : **à renseigner**.
-- SHA-256 du fichier : **à renseigner**.
-- SHA-256 du certificat public : **à renseigner**.
-- Tag et URL de la préversion : **à renseigner**.
-- Signature comparée à une version précédente : **à renseigner sans supposition**.
-- Retour du test utilisateur : **en attente**.
-
-## Prochaine étape
-
-Terminer les contrôles du code et du corpus, pousser le commit de travail, lire les résultats CI puis vérifier la véritable APK et la Release. Remettre ensuite l’APK à l’éditeur pour installation, essai des parcours et écoute des voix. Compléter cette note avec les preuves avant d’annoncer un résultat.
-
-Ne pas créer de fiche Google Play ni soumettre de version pour examen pendant cette phase de test. Les coordonnées professionnelles, le nom commercial définitif, la politique de confidentialité, le modèle de vente, les SDK et les déclarations Play seront à vérifier lors de la préparation de la publication.
+**Retour du test utilisateur : en attente.** Aucun résultat de test sur téléphone physique ni aucune validation humaine globale de prononciation ne doit être déduit du succès CI.
