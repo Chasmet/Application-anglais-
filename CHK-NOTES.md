@@ -1,28 +1,111 @@
 # Notes de reprise — Parloya : 6 langues en jeu
 
-## Préparation Google Play autorisée — 11 décembre 2026
+## État actuel — préparation Google Play, 11 décembre 2026
 
-L’éditeur a validé l’APK `5.0.0-beta.1-preview`, puis accepté le nom commercial **Parloya : 6 langues en jeu** et demandé de commencer sa mise en ligne sur Google Play. Les mentions historiques « validation en attente » ci-dessous décrivent la livraison antérieure ; elles ne constituent plus un blocage ni une demande de confirmation à renouveler. Cette acceptation ne prouve pas un test détaillé de toutes les voix ou du microphone physique.
+**FAIT :** l’éditeur a validé l’APK `5.0.0-beta.1-preview`, accepté le nom **Parloya : 6 langues en jeu** et autorisé le début de la mise en ligne. L’AAB public est compilé et signé localement ; la fiche, les visuels et les déclarations sont préparés. Les deux pages légales sont en ligne. **Aucun import d’AAB, aucune soumission et aucune publication Google Play ne sont confirmés.**
 
-- Éditeur public : **Sync 30 Numérique**.
-- Compte Play relu : **Organisation**, identifiant `6943961586606925576`.
-- Package public préparé : `com.sync30.parloya` ; création dans la Console en cours, non encore confirmée.
-- Modèle préparé : application payante au téléchargement, conformément à l’intention de vente ; aucun prix Parloya n’a encore été validé.
-- Identité prévue : `5.0.0` / versionCode `27`, canal Play distinct des packages historiques et de l’APK de test.
-- Politique de confidentialité prévue : `https://sync30.onrender.com/numerique/parloya/confidentialite.html` ; mise en ligne non encore confirmée.
-- Nouvelle clé d’importation dédiée créée, RSA 4096 / PKCS12 chiffré, alias public `parloya-upload` ; sauvegarde chiffrée privée conservée hors dépôt.
-- Certificat d’importation SHA-256 : `28eb1fc170329f4abdfa7727426f73dc591fa505e1845569e88e3eafe29e1679`.
-- Secrets GitHub à configurer et vérifier : `PARLOYA_KEYSTORE_BASE64`, `PARLOYA_KEYSTORE_PASSWORD`, `PARLOYA_KEY_ALIAS`, `PARLOYA_KEY_PASSWORD`. Ne jamais en écrire les valeurs dans le dépôt, les rapports ou les journaux.
+Les mentions historiques « validation en attente » plus bas décrivent la livraison précédente : ne pas redemander cette autorisation. L’acceptation de l’éditeur ne vaut pas validation détaillée de toutes les voix, du microphone physique ou des traductions.
 
-**EN COURS :** adaptation API 36, séparation des mises à jour Play/GitHub, dépendances natives compatibles 16 Ko, audio local dans le canal Play, fiche et déclarations. **Aucun AAB Parloya compilé, importé ou soumis n’est encore attesté à ce point de reprise.**
+### Identité et sources actuelles
+
+| Élément | Valeur confirmée |
+| --- | --- |
+| Nom public | Parloya : 6 langues en jeu |
+| Éditeur | Sync 30 Numérique |
+| Dépôt / branche | `Chasmet/Application-anglais-` / `work/parloya-play` |
+| Source produit | `43663b92083d4f2b4217340b143bf7fdb777a7bd` |
+| Commit du workflow actuel | `8aea863f0ce54dcdb4ef23ba7e19dd0d91fbae95` |
+| Package public / version / versionCode | `com.sync30.parloya` / `5.0.0` / `27` |
+| Android cible | API `36` ; version release non débogable |
+| Compte Play relu | Organisation, identifiant `6943961586606925576` |
+| Création de l’application Play | Demandée une seule fois ; issue inconnue, création non confirmée |
+| Modèle de vente préparé | Application payante au téléchargement ; prix et pays restant à définir |
+| Proposition de prix | `2,99 €` évoqués, **non validés** ; ne pas appliquer sans accord |
+
+L’application publique et ses profils visibles ont été renommés. Les identifiants internes et les formats de sauvegarde sont conservés. La variante Play utilise une reconnaissance sur l’appareil quand elle est disponible et des voix TTS déclarées locales ; elle n’active pas de repli vocal distant. L’updater Play ouvre la boutique et ne télécharge pas d’APK externe. La variante directe reste séparée.
+
+### Artefacts publics préparés et vérifiés localement
+
+| Artefact | Taille exacte | SHA-256 |
+| --- | --- | --- |
+| `Parloya-5.0.0.aab` | `148856994` octets | `2fb8d97369f2e3e9658dc4889d2f02b9dcdde987f0c5622149b085630b9bb099` |
+| `Parloya-5.0.0-universal.apk` | `229292688` octets | `9d25528fb8517bc99c08de7ab415ffe7fd9e0e5b89bc4767c3886cc94a902799` |
+
+**TESTÉ :** signature de l’AAB et **4 677 entrées de charge utile signées** ; package, version, API, assets et pack de **481 MP3 wolof** contrôlés. Alignements des bibliothèques ELF et du ZIP vérifiés pour **16 Ko**. Le manifeste public ne contient pas `REQUEST_INSTALL_PACKAGES` et l’updater APK externe est absent de la variante Play. Ces vérifications statiques ne remplacent pas le résultat du test Android 16 ci-dessous.
+
+Les fichiers et rapports JSON correspondants sont préparés dans le dossier de livraison `parloya-play-deliverables`, hors du dépôt. Les empreintes ci-dessus identifient les artefacts vérifiés ; un rebuild peut produire d’autres hashes et doit être contrôlé à nouveau.
+
+### Résultats de tests actuels
+
+| Contrôle | État confirmé |
+| --- | --- |
+| Tests Java | **TESTÉ : 4 tests réussis** |
+| Android Lint | **TESTÉ : 0 erreur, 7 avertissements** |
+| JavaScript | **TESTÉ : 65 tests réussis en CI** |
+| CI actuelle | [Run 48821276124](https://github.com/Chasmet/Application-anglais-/actions/runs/48821276124) |
+| Vérifications JavaScript et scripts du run | **TESTÉ : job `verify` réussi** |
+| Visuels du run | **TESTÉ : job graphics réussi** |
+| Exécution Android 16 / pages mémoire de 16 Ko | **TESTÉ : job `android_validation` réussi ; pages réelles de 16 384 octets** |
+| Installation par la piste interne Google Play | **RESTANT À FAIRE** |
+| Microphone physique et écoute complète sur téléphone | **RESTANT À FAIRE** |
+
+Le premier essai Android du run `48817859359` a échoué avant les parcours : l’émulateur API 36 / 16 Ko doté de 2 Go de RAM a tué le rendu WebView puis l’application par manque de mémoire. Le chargement natif ONNX 1.22.0 avait réussi. Le correctif `8aea863f0ce54dcdb4ef23ba7e19dd0d91fbae95` porte seulement les deux émulateurs à 4 Go ; aucun code produit ni contrôle n’a été modifié. Les preuves de cet essai sont conservées dans `android-validation/run-48817859359-failed/`. Le run `48821276124` a confirmé cette correction : tous les parcours prévus ont réussi.
+
+**Résultat Android 16 / 16 Ko confirmé :**
+
+- Job `android_validation` **150110622044**, état `success`, dans le run `48821276124`.
+- Artefact **16542771701**, archive SHA-256 `109c76688564f7a4b8794c12638332813052a68d6844b533ae6b66a583d5d21b`, téléchargée et vérifiée ; preuves dans `android-validation/run-48821276124-passed/`.
+- Six parcours exécutés : espagnol → anglais, français → espagnol, allemand → français, français → arabe, arabe → allemand et français → wolof. Sélection de source, RTL, quiz, correction, question suivante et onze modules communs vérifiés.
+- Retour Android exercice → cours → accueil et fermeture du dialogue vérifiés ; ancien anglais et persistance après rechargement conservés.
+- ONNX Runtime **1.22.0** réellement chargé ; clip wolof « Naka nga def? » démarré puis terminé avec le statut `done`. Les ponts natifs déclarent TTS local et reconnaissance sur appareil. Aucun plantage fatal ni erreur JavaScript capturée dans les parcours.
+- Sept captures distinctes de l’APK sur émulateur examinées, en **320 × 640**. Les six visuels Web haute résolution de la fiche ont leur propre provenance dans `play-store/graphics/README.md`.
+
+**Limite précise :** l’exécution porte sur l’APK Play debug `com.sync30.parloya.preview`, `5.0.0-preview` / `27`, SHA-256 `60dc8d5555aa073d3cc3a017348a3562cbf4340025a6af3d10929a100450ddbe`. L’AAB release signé localement a été vérifié séparément, sans être exécuté par ce job. Les huit bibliothèques natives de ces deux binaires sont identiques par empreinte. Les sons de la CI ont été régénérés ; l’AAB conserve le pack approuvé. Aucune identité des MP3 entre ces deux builds, écoute humaine intégrale ou reconnaissance d’une vraie voix au microphone n’est affirmée.
+
+Le job distinct `play` **150113480154** a échoué uniquement au contrôle initial des quatre secrets GitHub ; aucun livrable release CI n’a été produit. Cela ne remet pas en cause les vérifications de l’AAB signé localement et ne constitue pas un import dans Play Console.
+
+### Documents légaux en ligne
+
+**TESTÉ :** les deux pages répondent en **HTTP 200** et leurs octets correspondent exactement aux HTML préparés dans `play-store/`.
+
+- Confidentialité : https://sync30.onrender.com/numerique/parloya/confidentialite.html
+- Conditions d’utilisation : https://sync30.onrender.com/numerique/parloya/conditions-utilisation.html
+- Dépôt du site : `Chasmet/sync30`, commit `0317c84d17e070dce42e816aa08d906b2324da30`.
+- Render : déploiement **live** `dep-dce1j37f3r2c73euau0g`.
+
+La politique décrit aussi la sauvegarde Android (`allowBackup=true`) et l’export JSON vers un emplacement choisi, éventuellement cloud. Elle n’affirme pas que toutes les données ne peuvent jamais quitter l’appareil. Les détails et les références du corpus pour IARC figurent dans `play-store/DECLARATIONS.md` ; aucune classification n’a été inventée.
+
+### Signature et conservation des clés
+
+**FAIT :** clé d’importation dédiée créée, RSA 4096 / PKCS12 chiffré, alias public `parloya-upload`. Le fichier privé `parloya-upload.p12` et le fichier privé `Parloya-signature-recuperation-privee.json` sont sauvegardés durablement hors dépôt, dans l’espace de fichiers personnel de l’éditeur. Les retrouver par leur nom si l’environnement temporaire a été effacé. Ne jamais copier leur contenu dans les notes, le dépôt ou les journaux.
+
+Certificat public d’importation SHA-256 : `28eb1fc170329f4abdfa7727426f73dc591fa505e1845569e88e3eafe29e1679`.
+
+**BLOQUÉ pour une signature CI reproductible :** la création / disponibilité des quatre secrets GitHub n’est pas confirmée : `PARLOYA_KEYSTORE_BASE64`, `PARLOYA_KEYSTORE_PASSWORD`, `PARLOYA_KEY_ALIAS`, `PARLOYA_KEY_PASSWORD`. Seuls leurs noms sont documentés ici. La compilation et la signature locales réussies ne prouvent pas leur présence dans GitHub.
+
+La clé utilisée pour les tests est distincte. **Ne pas installer l’APK universel release `com.sync30.parloya` sur le téléphone de l’éditeur :** il est signé par la clé d’importation, qui ne doit pas être assimilée au futur certificat de signature d’application Google Play. Une clé de signature gérée par Google est prévue, mais ce choix n’est pas encore confirmé dans Console. Utiliser une variante de test séparée ou, après import confirmé, la piste interne Play. Ne jamais désinstaller une application existante pour résoudre un conflit de signature sans sauvegarde contrôlée.
+
+### Blocages et reprise concrète
+
+- **BLOQUÉ :** CHK Android est hors ligne ; aucun test sur le téléphone via ce canal n’est confirmé.
+- **BLOQUÉ :** l’état de la création Play reste inconnu après une seule demande. Relire la Console avant de retenter, afin de ne pas créer de doublon.
+- **BLOQUÉ :** configuration des quatre secrets GitHub non confirmée ; accès / action propriétaire à reprendre selon l’état réel du navigateur.
+- **TESTÉ :** validation Android 16 / 16 Ko terminée ; preuves conservées séparément de l’essai initial en échec.
+- **RESTANT À FAIRE :** confirmer la création de l’application et le package exact dans Console, régler le français comme langue par défaut (le formulaire initial affichait encore `en-US`), puis importer l’AAB signé et vérifier l’acceptation par Play.
+- **RESTANT À FAIRE :** renseigner les déclarations exactes, le public cible, le résultat IARC, le prix autorisé et les pays ; la proposition `2,99 €` n’est pas un accord.
+- **RESTANT À FAIRE :** tester la piste interne, les ressources vocales disponibles, le microphone et la restauration des données, puis soumettre et suivre le statut réel. « Compilé », « importé », « soumis » et « publié » restent des états distincts.
 
 ---
+
+## Historique séparé — livraison de l’APK de test antérieure
+
+**Les sections ci-dessous conservent le point de reprise de la préversion `5.0.0-beta.1`. Elles ne décrivent pas l’état actuel de Parloya.** Les attentes de validation ou de préparation Play qui y figurent ont été remplacées par l’état actuel ci-dessus. Les résultats Android 35 de cette préversion ne valent pas résultat Android 16 du nouvel AAB.
 
 **Dernière mise à jour : 11 décembre 2026 — heure de Paris.**
 
 **FAIT :** la préversion `5.0.0-beta.1` a été compilée, testée sur émulateur Android 35 et publiée sur GitHub avec son APK, ses métadonnées et son SHA-256. La livraison vérifiée concerne uniquement l’application de test séparée. **Aucune version n’a été soumise ou publiée sur Google Play.** L’installation sur le téléphone de l’éditeur et la validation humaine des contenus et des voix restent à faire.
 
-## Identité et traçabilité
+### Identité et traçabilité
 
 | Élément | Valeur |
 | --- | --- |
@@ -44,7 +127,7 @@ L’éditeur a validé l’APK `5.0.0-beta.1-preview`, puis accepté le nom comm
 
 La base de code précédemment auditée était `4.1.0` / `25`. La documentation finale est mise à jour après publication : son commit documentaire ne doit pas être confondu avec le commit de code compilé ci-dessus. Il est prévu avec `[skip ci]`, sans reconstruire ni déplacer le tag publié.
 
-## Fichiers livrés et identité de l’APK
+### Fichiers livrés et identité de l’APK
 
 - [Télécharger l’APK](https://github.com/Chasmet/Application-anglais-/releases/download/v5.0.0-beta.1/Sync30-Langues-v5.0.0-beta.1-preview.apk).
 - [Métadonnées vérifiées JSON](https://github.com/Chasmet/Application-anglais-/releases/download/v5.0.0-beta.1/Sync30-Langues-v5.0.0-beta.1-preview.apk.json).
@@ -61,7 +144,7 @@ La base de code précédemment auditée était `4.1.0` / `25`. La documentation 
 
 L’APK téléchargée depuis la Release a été relue et son hash contrôlé. La copie locale livrée possède le même SHA-256. Ces empreintes sont publiques ; aucune clé privée ni valeur de secret ne figure dans les notes ou les assets de la Release.
 
-## Objectif fonctionnel réalisé
+### Objectif fonctionnel réalisé
 
 - Accueil présentant anglais, espagnol, français, arabe, allemand et wolof.
 - Choix séparé de la langue parlée et de la langue à apprendre, soit 30 directions distinctes.
@@ -74,7 +157,7 @@ L’APK téléchargée depuis la Release a été relue et son hash contrôlé. L
 
 Les étapes pédagogiques ne correspondent pas à une certification CECRL. Ce contenu d’initiation reste soumis à une validation linguistique humaine avant une publication sur le Store.
 
-## Audio
+### Audio
 
 - Anglais : moteur Android correspondant à la langue, avec Kokoro hors ligne conservé comme option.
 - Espagnol, français, arabe et allemand : sélection d’une voix Android de la langue demandée, sans substitution silencieuse par une voix d’une autre langue.
@@ -85,7 +168,7 @@ Les étapes pédagogiques ne correspondent pas à une certification CECRL. Ce co
 - Ces contrôles techniques ne constituent pas une écoute humaine intégrale. Prononciation, rythme, naturel et qualité de toutes les voix restent à valider sur téléphone, notamment avec un locuteur wolof.
 - Reconnaissance vocale : disponibilité et éventuel besoin de réseau dépendent du service Android. L’enregistrement local et la réécoute ne constituent pas une note automatique de prononciation ; le microphone physique reste à tester.
 
-## Résultats vérifiés
+### Résultats vérifiés
 
 Les résultats CI ci-dessous correspondent au [run final 48725891217](https://github.com/Chasmet/Application-anglais-/actions/runs/48725891217) et à l’APK du commit indiqué.
 
@@ -112,7 +195,7 @@ Les résultats CI ci-dessous correspondent au [run final 48725891217](https://gi
 | Microphone physique et qualité sonore complète | RESTANT À FAIRE |
 | Publication Google Play | NON EFFECTUÉE |
 
-## Signature et canal de livraison
+### Signature et canal de livraison
 
 **BLOQUÉ pour une mise à jour du package principal :** la configuration de signature historique est absente. Aucune APK principale n’a donc été produite ou présentée comme une mise à jour compatible.
 
@@ -129,13 +212,13 @@ La livraison actuelle utilise **une APK `.preview` séparée**. Sa clé debug es
 
 La préversion a été publiée avec `latest=false` et la dernière stable reste `v3.9.1`. Aucun ancien tag ni APK n’a été remplacé.
 
-## Corrections techniques retenues
+### Corrections techniques retenues
 
 - Installation explicite de FFmpeg avant la génération wolof, pour rendre le build indépendant des outils préinstallés du runner.
 - Lecture stricte des certificats `apksigner` dans les formats signataire numéroté et plage de SDK ; build-tools fixé à `35.0.0`, code retour obligatoire et diagnostics publics conservés en cas d’erreur.
 - Bouton Retour Android et contrôles du WebView ajustés puis vérifiés sur l’APK installée ; artefacts de test et rapports conservés.
 
-## Reste à faire après livraison
+### Reste à faire après livraison
 
 1. Installer cette APK de test sur le téléphone de l’éditeur et recueillir son acceptation ou ses corrections.
 2. Essayer les six langues et plusieurs sens d’apprentissage ; vérifier les consignes, les contenus arabes et wolof, les dialogues et les étapes de difficulté.

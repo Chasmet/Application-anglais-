@@ -114,3 +114,57 @@ Aucune scène graphique, sexualité explicite, grossièreté ou mécanisme de pa
 7. Google Play, questionnaire et classification du contenu : https://support.google.com/googleplay/android-developer/answer/9859655?hl=en
 
 Les constats de fonctionnement ci-dessus proviennent du dépôt ; les sources externes définissent les cadres de déclaration. Ils doivent être actualisés si le code ou les questions de Console changent.
+
+## 7. Mise à jour du point de reprise — 11 décembre 2026
+
+Cette section actualise l’état de préparation et de validation décrit plus haut. Elle ne constitue pas une attestation de soumission ou de publication.
+
+### FAIT
+
+- Produit **Parloya : 6 langues en jeu**, éditeur **Sync 30 Numérique** ; branche `work/parloya-play`.
+- Source produit : `43663b92083d4f2b4217340b143bf7fdb777a7bd` ; workflow actuel : `8aea863f0ce54dcdb4ef23ba7e19dd0d91fbae95`.
+- AAB public compilé et signé localement : package `com.sync30.parloya`, version `5.0.0`, versionCode `27`, API cible `36`.
+- Clé d’importation `.p12` et récupération privée sauvegardées durablement hors dépôt. La clé de test est distincte. Aucune valeur de secret n’est consignée ici.
+- Pages confidentialité et conditions publiées sur l’infrastructure existante. Render indique le déploiement **live** `dep-dce1j37f3r2c73euau0g`, pour le commit `0317c84d17e070dce42e816aa08d906b2324da30` de `Chasmet/sync30`.
+
+### TESTÉ
+
+| Preuve | Résultat confirmé |
+| --- | --- |
+| `Parloya-5.0.0.aab` | `148856994` octets ; SHA-256 `2fb8d97369f2e3e9658dc4889d2f02b9dcdde987f0c5622149b085630b9bb099` |
+| Signature AAB | **4 677 entrées signées** ; certificat d’importation SHA-256 `28eb1fc170329f4abdfa7727426f73dc591fa505e1845569e88e3eafe29e1679` |
+| `Parloya-5.0.0-universal.apk` | `229292688` octets ; SHA-256 `9d25528fb8517bc99c08de7ab415ffe7fd9e0e5b89bc4767c3886cc94a902799` |
+| Assets | Contenus intégrés et **481 MP3 wolof** vérifiés |
+| Compatibilité structurelle 16 Ko | Alignement des ELF et du ZIP vérifié ; ne vaut pas résultat d’exécution sur émulateur |
+| Variante Play | Release non débogable ; absence de `REQUEST_INSTALL_PACKAGES` et d’updater APK externe confirmée par les vérifications d’artefact |
+| Tests Java / Lint | **4 tests Java réussis**, Lint réussi |
+| Tests JavaScript | **65 tests réussis en CI** |
+| [Run 48821276124](https://github.com/Chasmet/Application-anglais-/actions/runs/48821276124) | Jobs `verify`, `graphics` et `android_validation` réussis ; le job `play` échoue seulement au contrôle des secrets |
+| Confidentialité | https://sync30.onrender.com/numerique/parloya/confidentialite.html — **HTTP 200**, octets identiques au HTML préparé |
+| Conditions | https://sync30.onrender.com/numerique/parloya/conditions-utilisation.html — **HTTP 200**, octets identiques au HTML préparé |
+
+### BLOQUÉ / NON CONFIRMÉ
+
+- **Création Play :** demandée une seule fois ; issue inconnue. Relire l’état de Console avant une nouvelle tentative. Aucun import d’AAB, aucune soumission et aucune publication ne sont confirmés.
+- **CHK Android :** hors ligne ; aucun test sur le téléphone par ce canal n’est confirmé.
+- **Secrets GitHub :** présence de `PARLOYA_KEYSTORE_BASE64`, `PARLOYA_KEYSTORE_PASSWORD`, `PARLOYA_KEY_ALIAS` et `PARLOYA_KEY_PASSWORD` non confirmée. La signature locale réussie ne valide pas cette configuration distante.
+- **Prix et pays :** restant à fixer. La proposition de **2,99 € n’est pas validée** et ne doit pas être enregistrée comme un prix autorisé.
+
+### RESTANT À FAIRE
+
+Confirmer la création Console et l’identité du package, définir le français comme langue par défaut, vérifier les secrets nécessaires au workflow de signature, importer l’AAB, compléter les déclarations selon les formulaires réels, obtenir le classement IARC calculé, appliquer le prix et les pays autorisés, puis tester la piste interne avant soumission. La validation Android 16 / 16 Ko est terminée.
+
+Ne pas installer l’APK universel release sur le téléphone de l’éditeur : son certificat est celui de la clé d’importation et ne doit pas être assimilé au futur certificat de signature d’application Google Play. Le choix prévu d’une clé de signature gérée par Google reste à confirmer dans Console. Préférer une variante de test séparée ou la piste interne, et préserver les données des applications déjà installées.
+
+Le premier essai Android du run `48817859359` a échoué avant les parcours : l’émulateur API 36 / 16 Ko doté de 2 Go de RAM a tué le rendu WebView puis l’application par manque de mémoire. Le chargement natif ONNX 1.22.0 avait réussi. Le correctif `8aea863f0ce54dcdb4ef23ba7e19dd0d91fbae95` porte seulement les deux émulateurs à 4 Go ; aucun code produit ni contrôle n’a été modifié. Les preuves de cet essai sont conservées dans `android-validation/run-48817859359-failed/`. Le run `48821276124` a confirmé cette correction : les parcours prévus ont réussi.
+
+**Résultat Android 16 / 16 Ko confirmé :**
+
+- Job `android_validation` **150110622044**, état `success`, run `48821276124`, commit `8aea863f0ce54dcdb4ef23ba7e19dd0d91fbae95`.
+- Artefact **16542771701**, SHA-256 de l’archive vérifié : `109c76688564f7a4b8794c12638332813052a68d6844b533ae6b66a583d5d21b`. Rapports, journaux et captures dans `android-validation/run-48821276124-passed/`.
+- Pages mémoire réelles de **16 384 octets**, ONNX **1.22.0** chargé ; six parcours, sélection de source, RTL, quiz/correction, onze modules, navigation Retour, ancien anglais, lecture wolof jusqu’au statut `done` et persistance après rechargement réussis.
+- Aucune erreur JavaScript capturée ni exception fatale de l’application durant ces parcours. Quatre tests Java réussis ; lint : **0 erreur, 7 avertissements**.
+- L’APK exécutée est la variante Play debug `com.sync30.parloya.preview`, SHA-256 `60dc8d5555aa073d3cc3a017348a3562cbf4340025a6af3d10929a100450ddbe`. L’AAB release local reste vérifié séparément. Leurs huit bibliothèques natives sont identiques par empreinte ; aucune égalité du pack audio régénéré en CI avec celui de l’AAB n’est affirmée.
+- Ce résultat ne mesure pas la qualité humaine des voix, le microphone physique ni une mise à niveau sur le téléphone. Le job release CI `play` reste bloqué au contrôle initial des secrets.
+
+Le suivi détaillé et l’historique de la préversion restent dans `CHK-NOTES.md`. Aucun import, classement, accord de prix ou succès de publication Google Play ne doit être déduit de ces contrôles techniques.
