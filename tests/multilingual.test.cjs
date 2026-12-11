@@ -202,3 +202,11 @@ test('Android Back leaves an activity before leaving the course and saves an unf
  assert.equal(p.w.appBack(),true);assert.ok(p.calls.filter(c=>c.stop).length>stops,'Back stops active playback');assert.equal(controller.getSession(),null);assert.deepEqual(clone(L.session()),saved,'leaving saves the exact question and score');
  assert.equal(p.w.appBack(),false);controller.resume();assert.equal(controller.getSession().index,1,'return resumes after the answered question');assert.equal(controller.getSession().score,saved.score);
 });
+
+
+test('Android Back closes the language dialog then delegates leaving the root without changing the course',async t=>{
+ const p=await page(t,'index.html'),dialog=p.d.getElementById('courseDialog'),pair=clone(p.w.Lang.pair);
+ assert.equal(p.w.appBack(),false,'root without a dialog delegates to Android');
+ for(const code of CODES){p.d.querySelector(`[data-language="${code}"]`).click();assert.equal(dialog.open,true);assert.equal(p.w.appBack(),true);assert.equal(dialog.open,false);assert.equal(p.w.appBack(),false);assert.equal(p.w.location.pathname,'/index.html');assert.deepEqual(clone(p.w.Lang.pair),pair,'canceling a language choice preserves the current pair');}
+ let closed=0;dialog.close=()=>{closed++;dialog.removeAttribute('open');};p.d.querySelector('[data-language="ar"]').click();assert.equal(p.w.appBack(),true);assert.equal(closed,1,'native dialog close dismisses its modal layer');assert.equal(p.w.appBack(),false);
+});

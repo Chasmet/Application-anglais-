@@ -18,6 +18,7 @@
  $('homeProfile').onchange=()=>{L.setProfile($('homeProfile').value);render();};
  $('dialogSource').onchange=preview;
  $('startCourse').onclick=()=>{if(L.setPair($('dialogSource').value,chosen))location.href='course.html';};
+ window.appBack=()=>{const dialog=$('courseDialog');if(!dialog.open&&!dialog.hasAttribute('open'))return false;if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');return true;};
  render();
  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();

@@ -122,6 +122,10 @@ for target_code in ('en', 'es', 'fr', 'ar', 'de', 'wo'):
         wait_for('location.pathname.endsWith("/course.html")&&!document.querySelector("#courseHome").hidden&&document.querySelector("#activityView").hidden', 'Android Back returns to course home')
         adb('shell', 'input', 'keyevent', '4')
         wait_for('location.pathname.endsWith("/index.html")&&document.querySelectorAll("#languageGrid button[data-language]").length===6', 'second Android Back returns to language selection')
+        click('#languageGrid button[data-language="wo"]')
+        wait_for('document.querySelector("#courseDialog").open', 'language choice dialog before Android Back')
+        adb('shell', 'input', 'keyevent', '4')
+        wait_for('location.pathname.endsWith("/index.html")&&!document.querySelector("#courseDialog").open', 'Android Back closes the language dialog without leaving home')
         assert_clean()
     print('Android course verified:', source_code, '->', target_code, flush=True)
 

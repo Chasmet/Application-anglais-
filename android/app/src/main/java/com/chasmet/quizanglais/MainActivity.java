@@ -350,11 +350,14 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         final WebView current = webView;
         final String currentUrl = current == null ? null : current.getUrl();
-        if (currentUrl != null && "course.html".equals(Uri.parse(currentUrl).getLastPathSegment())) {
+        final String page = currentUrl == null ? null : Uri.parse(currentUrl).getLastPathSegment();
+        if ("course.html".equals(page) || "index.html".equals(page)) {
             current.evaluateJavascript("(function(){return typeof window.appBack==='function' && window.appBack()===true;})()", handled -> {
                 if (destroyed || webView != current || !currentUrl.equals(current.getUrl()) || "true".equals(handled)) return;
-                if (current.canGoBack()) current.goBack();
-                else current.loadUrl("file:///android_asset/index.html");
+                // These two screens have fixed parents. Old WebView history must
+                // never reopen an earlier course when leaving language selection.
+                if ("course.html".equals(page)) current.loadUrl("file:///android_asset/index.html");
+                else leaveRootScreen();
             });
             return;
         }
@@ -362,6 +365,8 @@ public class MainActivity extends Activity {
         if (webView != null && webView.getUrl() != null && webView.getUrl().endsWith("quiz.html")) { evaluate("if(window.appBack)window.appBack();"); return; }
         super.onBackPressed();
     }
+
+    private void leaveRootScreen() { super.onBackPressed(); }
 
     @Override protected void onPause() {
         stopAllAudio(); cancelRecognition();
