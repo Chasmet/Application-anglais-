@@ -1,4 +1,4 @@
-"""Exercise the exact signed universal APK using Android accessibility/taps only.
+"""Exercise the exact signed universal APK using Android UI and captured screens.
 
 The app does not enable WebView debugging, JavaScript injection or a test-only
 bridge in the release. Android userdebug/eng images can force WebView debugging
@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 PACKAGE = os.environ.get('PLAY_PACKAGE', 'com.sync30.parloya')
 APK = os.environ.get('PLAY_RELEASE_APK', 'play-deliverables/Parloya-5.0.0-universal.apk')
 screenshots = []
+visual_text_assertions = []
 
 
 def adb(*args):
@@ -37,13 +38,27 @@ def labels(tree):
     return '\n'.join(normalized(node.get('text', '') + ' ' + node.get('content-desc', '')) for node in tree.iter('node'))
 
 
-def wait_text(text, timeout=45):
+def image_text(file):
+    return subprocess.check_output(['tesseract', file, 'stdout', '--psm', '6', '-l', 'eng'],
+                                   text=True, stderr=subprocess.PIPE)
+
+
+def wait_text(text, timeout=45, visual_fallback=False):
     expected = normalized(text)
     until = time.monotonic() + timeout
     while time.monotonic() < until:
         tree = dump()
         if expected in labels(tree):
             return tree
+        if visual_fallback:
+            # Some WebView versions expose only the page title to UIAutomator
+            # after navigation. Still require the actual visible button text.
+            capture('visual-text')
+            recognized = image_text('play-smoke-visual-text.png')
+            pathlib.Path('play-smoke-visual-text.log').write_text(recognized)
+            if expected in normalized(recognized):
+                visual_text_assertions.append(text)
+                return tree
         time.sleep(.8)
     raise AssertionError('Release screen missing: ' + text)
 
@@ -69,7 +84,8 @@ def capture(name):
     file = 'play-smoke-' + name + '.png'
     with open(file, 'wb') as output:
         subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=output, check=True)
-    screenshots.append(file)
+    if file not in screenshots:
+        screenshots.append(file)
 
 
 def main():
@@ -110,10 +126,15 @@ def main():
     adb('shell', 'input', 'keyevent', '4')
     wait_text('Apprendre l’espagnol')
     tap_text('Réglages')
-    wait_text('Ouvrir Google Play')
+    wait_text('Ouvrir Google Play', visual_fallback=True)
     capture('05-reglages-release')
     tree = dump()
-    assert 'télécharger et installer' not in labels(tree), 'External updater visible in Play release'
+    settings_text = labels(tree)
+    visual_log = pathlib.Path('play-smoke-visual-text.log')
+    if visual_log.exists():
+        settings_text += '\n' + normalized(visual_log.read_text())
+    for installer_text in ('télécharger et installer', 'telecharger et installer'):
+        assert installer_text not in settings_text, 'External updater visible in Play release'
 
     pid = adb('shell', 'pidof', PACKAGE).strip()
     assert pid, 'Release process disappeared'
@@ -149,6 +170,7 @@ def main():
               'webViewDebuggingCheck': ('not_verifiable_on_debug_android_image' if debug_os
                                        else 'no_socket_on_non_debug_android_image'),
               'externalInstallerPermissionAbsent': True,
+              'visualTextAssertions': visual_text_assertions,
               'scenarios': ['six-language home', 'source/target selection', 'Spanish course', 'reading exercise',
                             'Android back twice', 'Google Play settings'], 'screenshots': screenshots}
     pathlib.Path('play-smoke-release.json').write_text(json.dumps(report, indent=2) + '\n')
