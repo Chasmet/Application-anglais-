@@ -132,7 +132,8 @@ jobs:
           api-level: 36
           target: google_apis_ps16k
           arch: x86_64
-          ram-size: 2048M
+          # API 36 / 16 KB kills the foreground WebView during boot with 2 GB.
+          ram-size: 4096M
           heap-size: 256M
           disable-animations: true
           script: bash scripts/smoke-android.sh
@@ -267,7 +268,8 @@ jobs:
           api-level: 36
           target: google_apis_ps16k
           arch: x86_64
-          ram-size: 2048M
+          # Keep the signed-release test on the same viable 16 KB device profile.
+          ram-size: 4096M
           heap-size: 256M
           disable-animations: true
           script: bash scripts/smoke-android.sh && python scripts/smoke-play-release.py
