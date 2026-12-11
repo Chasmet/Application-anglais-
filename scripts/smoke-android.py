@@ -52,7 +52,8 @@ def wait_for(expression, description, timeout=30):
     until = time.monotonic() + timeout
     while time.monotonic() < until:
         try:
-            if evaluate(expression):
+            # DOM nodes serialize as {} with CDP returnByValue; coerce in JS.
+            if evaluate('Boolean(' + expression + ')'):
                 return
         except (AssertionError, websocket.WebSocketException):
             pass
