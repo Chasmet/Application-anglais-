@@ -33,13 +33,15 @@ CODEX_PRIMARY_RUNTIME_NODE_MODULES="$RUNNER_TEMP/parloya-graphics/node_modules" 
 
 Pour un environnement local disposant déjà de ces dépendances, `CODEX_PRIMARY_RUNTIME_NODE_MODULES` peut désigner leur répertoire `node_modules`. Si Chromium est déjà installé ailleurs, le chemin exact de son exécutable peut être fourni par `CHROMIUM_PATH`.
 
-Le rendu téléphone utilise une fenêtre de 360 × 640 pixels CSS et une densité de 3, soit 1080 × 1920 pixels. Les requêtes externes sont bloquées ; les fichiers sont servis en lecture seule sur une adresse locale temporaire. Le quiz conserve le tirage aléatoire réel de l’application : sa question peut varier entre deux exécutions. Le script ne modifie ni le contenu de l’interface ni ses styles.
+Le rendu téléphone utilise une fenêtre de 360 × 640 pixels CSS et une densité de 3, soit 1080 × 1920 pixels. Les requêtes externes sont bloquées ; les fichiers sont servis en lecture seule sur une adresse locale temporaire. Le quiz conserve le tirage aléatoire réel de l’application : sa question peut varier entre deux exécutions. Un défilement réel cadre les six cartes de langues, le bouton de validation du quiz, puis les contenus du dialogue et du vocabulaire. Le script ne modifie ni le contenu de l’interface ni ses styles.
 
 ## Contrôles
 
 Le script vérifie la présence de la marque Parloya, les paires de langues réellement ouvertes, l’absence des anciens prénoms personnels dans le texte visible, l’absence de débordement horizontal et l’absence d’erreur JavaScript. Il vérifie aussi les dimensions et le poids des captures, ainsi que l’absence de canal alpha dans le visuel de présentation. Une revue visuelle humaine des fichiers finaux reste nécessaire avant leur téléversement.
 
-État initial du 11 décembre 2026 : l’icône 512 × 512 a été convertie et examinée localement. Les deux téléchargements de Chromium tentés dans l’environnement de travail ont été refusés par le réseau. Le workflow Play produit donc le rendu Web dans un job indépendant et expose l’artefact `parloya-web-graphics`. Cette note ne prétend pas que des captures encore absentes ont déjà été générées ou validées.
+Premier rendu intégral vérifié le 11 décembre 2026 : le job `graphics` du [run 48816313825](https://github.com/Chasmet/Application-anglais-/actions/runs/48816313825), commit `3f33657131a0d8bf3a2dceddcd3058ab974e6d80`, a réussi sur Ubuntu 24.04. L’artefact `parloya-web-graphics` a été téléchargé ; son empreinte SHA-256 est `f24052184fb58630a8fcaa1fd8cc98f96e67aacd1e8641c070bdea6311dbe2fe`. Les huit images destinées à la fiche ont été examinées et leurs dimensions et empreintes comparées au manifeste : six captures RVB 1080 × 1920, une icône RGBA 512 × 512 et un visuel RVB 1024 × 500. Aucun prénom personnel visible ; le texte arabe est correctement rendu.
+
+La revue a identifié un cadrage perfectible du bas du quiz et des conversations. Le script utilise désormais uniquement un défilement de la page pour montrer le bouton de validation et davantage de contenu. Ce dernier réglage doit être confirmé dans le prochain artefact CI avant de remplacer les captures précédentes.
 
 ## Sources des formats Google Play
 

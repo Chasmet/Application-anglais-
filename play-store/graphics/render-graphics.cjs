@@ -81,15 +81,18 @@ async function openCourse(page,base,source,target){
   await page.locator('[data-module="reading"]').click();
   await page.locator('#startQuiz').click();
   await page.locator('#answerGrid button').first().waitFor();
+  await page.locator('#showAnswer').evaluate(element=>window.scrollTo(0,Math.max(0,element.getBoundingClientRect().bottom+scrollY-innerHeight+18)));
   await take(page,'web-04-quiz-anglais-1080x1920.png','Véritable première question du quiz de lecture français vers anglais, sans réponse ni score ajoutés.');
   await openCourse(page,base,'fr','wo');
   await page.locator('[data-module="dialogues"]').click();
   await page.locator('[data-dialogue="0"]').click();
   await page.locator('.chat-bubble').first().waitFor();
+  await page.locator('.activity-title').evaluate(element=>window.scrollTo(0,Math.max(0,element.getBoundingClientRect().top+scrollY-16)));
   await take(page,'web-05-dialogue-wolof-1080x1920.png','Véritable conversation de salutations en wolof, avec traduction française et commandes d’écoute.');
   await openCourse(page,base,'fr','ar');
   await page.locator('[data-module="vocabulary"]').click();
   await page.locator('#wordList .word-card').first().waitFor();
+  await page.locator('.activity-title').evaluate(element=>window.scrollTo(0,Math.max(0,element.getBoundingClientRect().top+scrollY-16)));
   await take(page,'web-06-vocabulaire-arabe-1080x1920.png','Véritable vocabulaire arabe avec traduction française et commandes d’écoute.');
   if(errors.length)throw new Error('JavaScript errors during capture: '+errors.join('\n'));
   await context.close();

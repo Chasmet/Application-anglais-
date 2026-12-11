@@ -44,8 +44,113 @@ jobs:
           name: parloya-web-graphics
           path: play-store/graphics/*
           if-no-files-found: error
-  play:
+  android_validation:
     needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Restaurer le corpus vocal pour la validation Android
+        id: wolof-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: audio/wo
+          key: wolof-audio-v1-${{ runner.os }}-${{ hashFiles('language-content.js', 'scripts/generate-wolof-audio.py', 'scripts/requirements-wolof-audio.txt', 'audio/wo/THIRD_PARTY_NOTICES.md') }}
+      - name: Générer le corpus vocal seulement si nécessaire
+        if: steps.wolof-cache.outputs.cache-hit != 'true'
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          command -v ffmpeg
+          command -v ffprobe
+          python -m venv "$RUNNER_TEMP/wolof-venv"
+          "$RUNNER_TEMP/wolof-venv/bin/python" -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          "$RUNNER_TEMP/wolof-venv/bin/python" -m pip install --disable-pip-version-check -r scripts/requirements-wolof-audio.txt
+          "$RUNNER_TEMP/wolof-venv/bin/python" scripts/generate-wolof-audio.py
+      - name: Conserver le corpus vocal avant les tests Android
+        if: steps.wolof-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: audio/wo
+          key: ${{ steps.wolof-cache.outputs.cache-primary-key }}
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.13', cache-read-only: false}
+      - name: Compiler et analyser sans clé de publication
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if (cd android && gradle --no-daemon --max-workers=2 :app:assemblePlayDebug :app:testDirectDebugUnitTest :app:lintPlayRelease) 2>&1 | tee android-validation-gradle.log; then
+              break
+            fi
+            if ! python -c 'import pathlib,re,sys; sys.exit(0 if re.search(r"Too Many Requests|status code 429|HTTP[^\n]* 429", pathlib.Path("android-validation-gradle.log").read_text()) else 1)' || [[ "$attempt" == '3' ]]; then
+              exit 1
+            fi
+            sleep 30
+          done
+      - name: Vérifier le véritable APK Play de test
+        run: |
+          APK=android/app/build/outputs/apk/play/debug/app-play-debug.apk
+          python scripts/check-apk.py "$APK"
+          python scripts/check-native-pages.py "$APK" --report android-validation-native.json
+          "$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS_VERSION/zipalign" -c -P 16 4 "$APK"
+          python scripts/verify-release.py "$APK" --expected-package com.sync30.parloya.preview --expected-version 5.0.0-preview --expected-version-code 27 --metadata-out android-validation-apk.json
+          python - <<'PY'
+          import json, pathlib
+          metadata = json.loads(pathlib.Path('android-validation-apk.json').read_text())
+          assert metadata['targetSdk'] == 36
+          assert metadata['debuggable'] is True
+          assert 'android.permission.REQUEST_INSTALL_PACKAGES' not in metadata['permissions']
+          PY
+      - name: Activer KVM pour le test réel à 16 Ko
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: python -m pip install --disable-pip-version-check websocket-client==1.8.0
+      - name: Exécuter les parcours sur Android 16 avec pages de 16 Ko
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SMOKE_PACKAGE: com.sync30.parloya.preview
+          SMOKE_APK: android/app/build/outputs/apk/play/debug/app-play-debug.apk
+          SMOKE_VERSION: 5.0.0-preview
+          SMOKE_CHANNEL: play
+          SMOKE_REQUIRE_16K: '1'
+        with:
+          api-level: 36
+          target: google_apis_ps16k
+          arch: x86_64
+          ram-size: 2048M
+          heap-size: 256M
+          disable-animations: true
+          script: bash scripts/smoke-android.sh
+      - name: Conserver les preuves même si un test échoue
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Parloya-5.0.0-code27-validation-android-16k
+          path: |
+            android/app/build/reports/
+            android-validation-*.json
+            android-validation-*.log
+            android-smoke*.png
+            android-smoke*.xml
+            android-smoke*.log
+          if-no-files-found: warn
+  play:
+    needs: [verify, android_validation]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
