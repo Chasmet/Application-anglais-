@@ -76,10 +76,26 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
           log-accepted-android-sdk-licenses: false
       - uses: gradle/actions/setup-gradle@v4
-        with: {gradle-version: '8.10.2'}
+        with:
+          gradle-version: '8.10.2'
+          cache-read-only: false
       - name: Compiler et tester Android
         working-directory: android
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if gradle --no-daemon --max-workers=2 :app:testDebugUnitTest :app:assembleDebug :app:lintDebug 2>&1 | tee gradle-build.log; then
+              exit 0
+            fi
+            if ! python -c 'import pathlib,re,sys; sys.exit(0 if re.search(r"Too Many Requests|status code 429|HTTP[^\n]* 429", pathlib.Path("gradle-build.log").read_text()) else 1)'; then
+              exit 1
+            fi
+            if [[ "$attempt" == '3' ]]; then
+              exit 1
+            fi
+            echo 'Le dépôt Maven limite temporairement les téléchargements ; nouvelle tentative dans 30 secondes.'
+            sleep 30
+          done
       - name: Vérifier et conserver immédiatement l’APK de test
         env:
           VERSION: ${{ steps.version.outputs.value }}
