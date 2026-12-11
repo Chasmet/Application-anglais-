@@ -1,7 +1,9 @@
 """Exercise the exact signed universal APK using Android accessibility/taps only.
 
-No WebView debugging, JavaScript injection or test-only bridge is enabled in the
-release. Screenshots are taken from the installed release application.
+The app does not enable WebView debugging, JavaScript injection or a test-only
+bridge in the release. Android userdebug/eng images can force WebView debugging
+at the OS level; that limitation is recorded separately from release app flags.
+Screenshots are taken from the installed release application.
 """
 import json
 import os
@@ -106,10 +108,22 @@ def main():
     pid = adb('shell', 'pidof', PACKAGE).strip()
     assert pid, 'Release process disappeared'
     sockets = adb('shell', 'cat', '/proc/net/unix')
-    assert 'webview_devtools_remote_' + pid not in sockets, 'Release exposes WebView debugging'
-    run_as = subprocess.run(['adb', 'shell', 'run-as', PACKAGE, 'id'], capture_output=True)
+    socket_present = any(line.split()[-1] == '@webview_devtools_remote_' + pid
+                         for line in sockets.splitlines() if line.split())
+    build_type = adb('shell', 'getprop', 'ro.build.type').strip()
+    os_debuggable = adb('shell', 'getprop', 'ro.debuggable').strip()
+    assert build_type in ('user', 'userdebug', 'eng'), 'Unknown Android build type: ' + build_type
+    debug_os = build_type in ('userdebug', 'eng') and os_debuggable == '1'
+    # Chromium forces DevTools on debug Android images and ignores the app's
+    # setWebContentsDebuggingEnabled(false). Keep the socket gate on user builds.
+    # https://github.com/chromium/chromium/blob/main/android_webview/docs/net-debugging.md
+    if not debug_os:
+        assert not socket_present, 'Release exposes WebView debugging on a non-debug Android image'
+    run_as = subprocess.run(['adb', 'shell', 'run-as', PACKAGE, 'id'], capture_output=True, text=True)
     assert run_as.returncode != 0, 'Release unexpectedly permits debug run-as'
+    assert 'not debuggable' in (run_as.stdout + run_as.stderr).lower(), 'run-as failed for an unexpected reason'
     package_info = adb('shell', 'dumpsys', 'package', PACKAGE)
+    assert not re.search(r'\bDEBUGGABLE\b', package_info), 'Installed release has the DEBUGGABLE flag'
     assert 'android.permission.REQUEST_INSTALL_PACKAGES' not in package_info, 'Play release requests external installation'
     page_size = int(adb('shell', 'getconf', 'PAGE_SIZE').strip())
     if os.environ.get('SMOKE_REQUIRE_16K') == '1':
@@ -119,7 +133,12 @@ def main():
     for failure in ('FATAL EXCEPTION', 'Uncaught ReferenceError', 'Uncaught TypeError', 'UnsatisfiedLinkError'):
         assert failure not in log, log
     report = {'package': PACKAGE, 'apk': APK, 'apiLevel': int(adb('shell', 'getprop', 'ro.build.version.sdk')),
-              'pageSize': page_size, 'releaseDebuggingDisabled': True, 'externalInstallerPermissionAbsent': True,
+              'pageSize': page_size, 'appDebuggable': False, 'runAsDeniedAsNotDebuggable': True,
+              'deviceBuildType': build_type, 'deviceDebuggable': os_debuggable,
+              'webViewDevtoolsSocketPresent': socket_present,
+              'webViewDebuggingCheck': ('not_verifiable_on_debug_android_image' if debug_os
+                                       else 'no_socket_on_non_debug_android_image'),
+              'externalInstallerPermissionAbsent': True,
               'scenarios': ['six-language home', 'source/target selection', 'Spanish course', 'reading exercise',
                             'Android back twice', 'Google Play settings'], 'screenshots': screenshots}
     pathlib.Path('play-smoke-release.json').write_text(json.dumps(report, indent=2) + '\n')
