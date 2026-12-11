@@ -1,5 +1,6 @@
-const CACHE_NAME='quiz-anglais-v17';
+const CACHE_NAME='quiz-anglais-v26-multilingual';
 const FILES=[
+'./course.html','./legacy-home.html','./language-content.js','./language-core.js','./language-home.js','./language-course.js','./language.css',
 './learning-core.js','./audio-controller.js','./speech-evaluation.js','./learning-accessibility.css','./','./index.html','./classic.html','./settings.html','./settings.js',
 './adult.html','./adult-conversation.html','./adult-training.html','./adult-oral.html','./passive-oral.html','./adult.css','./adult-oral.css','./adult-data.js','./adult-conversation.js','./adult-training.js','./adult-scenarios-160.js','./adult-oral.js','./passive-oral.js',
 './quiz.html','./training-reading.html','./style.css','./app.js','./training-engine.js','./training-feedback.js','./words.js','./words-debutant.js','./words-moyen.js','./words-confirme.js','./lessons.js','./phrases-extra.js','./activities-extra.js','./content-ultra.js','./corrections-plus.js','./academie.html','./academie.js','./chiffres.html','./chiffres.js','./vocabulaire.html','./vocabulaire.js','./grammaire.html','./grammaire.js','./grammaire-ux.js','./grammaire-ux.css','./grammar-data.js','./verb-pronunciation.js','./french-verb-data.js','./learning-tools.css','./manifest.webmanifest','./icon.svg'];

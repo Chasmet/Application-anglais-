@@ -7,3 +7,10 @@ android/app/src/main/assets/
 *.keystore
 *.jks
 *.apk
+
+# Generated from the pinned Wolof model during CI; never commit model weights or caches.
+__pycache__/
+audio/wo/*.mp3
+audio/wo/*.wav
+audio/wo/manifest.json
+audio/wo/validation.json

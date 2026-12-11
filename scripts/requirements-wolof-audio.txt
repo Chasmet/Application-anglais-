@@ -1,0 +1,6 @@
+# Install torch CPU separately, then these tested synthesis dependencies.
+transformers==4.46.3
+sentencepiece==0.2.0
+soundfile==0.13.1
+huggingface_hub==0.36.0
+numpy==2.5.5

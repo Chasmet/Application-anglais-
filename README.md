@@ -1,78 +1,116 @@
-# Anglais+ Academy
+# Sync 30 Langues
 
-Application mobile anglais-français pensée pour Android, utilisable hors ligne et sans API.
+Application Android d’apprentissage des langues éditée par **Sync 30 Numérique**. Cette évolution de l’application Anglais+ propose six langues, un accueil avec des drapeaux et un parcours commun pour chaque sens d’apprentissage.
 
-## Niveaux
+**Version préparée : 5.0.0-beta.1 — versionCode 26.** Cette préversion est destinée aux essais de l’éditeur avant toute décision de publication sur Google Play. Le statut de compilation, les signatures et les preuves de livraison sont consignés dans [CHK-NOTES.md](CHK-NOTES.md).
 
-- Débutant A1
-- Moyen A2–B1
-- Confirmé B1–B2
-- Test de niveau automatique
-- Roadmap indépendante de 10 séries pour chaque niveau
+## Choisir son parcours
 
-## Contenu
+1. Ouvrir l’accueil et toucher le drapeau de la langue à apprendre.
+2. Choisir la langue que l’on parle dans la fenêtre du cours.
+3. Commencer une activité et retrouver sa progression au retour.
 
-- Plus de 700 mots et expressions
-- Plus de 140 phrases traduites
-- 32 mini-dialogues
-- 30 activités de grammaire
-- Thèmes : salutations, nombres, couleurs, famille, corps, nourriture, animaux, maison, école, sport, voyage, météo, vêtements, métiers, santé, émotions, technologie, environnement, travail, société et phrasal verbs
+| Langue | Variante du contenu |
+| --- | --- |
+| Anglais | Anglais courant |
+| Espagnol | Espagnol courant |
+| Français | Français courant |
+| Arabe | Arabe standard moderne, écriture de droite à gauche |
+| Allemand | Allemand courant |
+| Wolof | Wolof du Sénégal, orthographe latine |
 
-## Activités
+Chaque langue peut servir de langue de départ ou de langue à apprendre : **30 combinaisons ordonnées**, par exemple français → anglais, anglais → espagnol ou wolof → français. La langue de départ adapte les consignes, et les éléments arabes conservent leur direction d’écriture.
 
-- Écoute anglais vers français
-- Écoute et choix du mot anglais
-- Français vers anglais
-- Paires anglais-français
-- Construction de phrases mot par mot
-- Mot manquant
-- Vrai ou faux
-- Dictée au clavier
-- Mini-dialogues
-- Grammaire expliquée
-- Voix normale et voix lente
-- Affichage de l’anglais et du français après validation
+## Onze activités communes
 
-## Entraînement type 2
+| Activité | Utilisation |
+| --- | --- |
+| Parcours guidé | Petites leçons, thèmes, étoiles et étapes |
+| Quiz avec audio | Écoute, traduction et exercices variés |
+| Lecture seule | Séances écrites sans lecture audio ni microphone |
+| Vocabulaire | Recherche de mots, thèmes et phrases utiles |
+| Chiffres et alphabet | Nombres de 0 à 100 et découverte des lettres |
+| Grammaire et verbes | Explications, exemples traduits et formes verbales |
+| Conversations | Dialogues par situation et écoute des répliques |
+| Parler et écouter | Répétition, voix normale ou lente, microphone et entraînement oral |
+| Réviser mes erreurs | Reprise des éléments à retravailler |
+| Défi du jour | Objectif quotidien et progression |
+| Trouver mon point de départ | Orientation vers une difficulté de départ |
 
-Depuis le Mode Classique, ouvre « Entraînement type 2 » pour apprendre uniquement en lisant : traductions, paires, phrases à remettre en ordre, mots manquants, dialogues écrits et grammaire. Les questions et corrections sont silencieuses, sans micro. Ce mode garde ses propres scores, erreurs et séances à reprendre. L’entraînement habituel reste disponible.
+Les exercices partagent le même moteur pour les six langues. Les trois étapes de difficulté organisent l’entraînement ; elles ne constituent pas une certification CECRL ni une évaluation officielle de niveau.
 
-## Progression
+## Contenu de la préversion
 
-- Profils séparés Yvane et Nelvyn
-- Vies, XP, étoiles et série quotidienne
-- Défi du jour
-- Entraînements rapides de 5 ou 10 questions
-- Révision automatique des erreurs
-- Suivi des mots maîtrisés
-- Questions récentes évitées pour limiter les répétitions
-- Progression sauvegardée sur le téléphone
+Le corpus commun contient :
 
-## Version web
+- **200 entrées de vocabulaire**, traduites dans les six langues ;
+- **92 phrases utiles** et **20 dialogues**, disponibles dans les six langues ;
+- **8 fiches de grammaire par langue cible** ;
+- **6 verbes par langue**, avec 9 formes d’exemple chacun, soit 54 formes par langue ;
+- les **nombres de 0 à 100** et l’alphabet de chaque langue.
 
-`https://chasmet.github.io/Application-anglais-/`
+Le contenu est introductif et ludique. Les formulations, les exemples et la prononciation, notamment en wolof, doivent être relus et écoutés pendant les essais avant une publication publique. Les références du corpus figurent dans `language-content.js`.
 
-## APK Android
+## Progression et sauvegardes
 
-Le workflow `Vérifier et construire Anglais+` exécute les tests web et Android, compile l’application et vérifie son démarrage et ses réglages sur émulateur Android 35. L’artefact `Anglais-Plus-4.1.0-preview` contient une application de test séparée, « Anglais+ Test ».
+Les profils **Moi**, **Yvane** et **Nelvin** disposent chacun d’une progression séparée pour chaque paire de langues. Les séances peuvent conserver XP, étoiles, erreurs, objectifs quotidiens et progression à reprendre.
 
-La publication de l’APK principal nécessite la clé privée correspondant à la version actuellement distribuée. Le workflow vérifie cette compatibilité avant de créer une nouvelle release ; sans les secrets de signature, seule la version de test est produite. Voir [DEVELOPMENT.md](DEVELOPMENT.md).
+Les données d’apprentissage sont enregistrées localement. Les réglages permettent d’exporter et de restaurer une sauvegarde. Le format historique de sauvegarde est conservé pour maintenir la compatibilité avec les données anglaises existantes.
 
-La version 4.0 ajoute la reprise des séances, l’export/restauration de la progression, le choix de voix et de taille du texte, et des dialogues corrigés. Les sauvegardes se trouvent dans Réglages. Voir [les changements](RELEASE-NOTES.md).
+Les ateliers anglais d’origine restent accessibles depuis le parcours anglais. Leur code, leurs modes Classique et Adulte et leurs données sont conservés dans le même dépôt ; l’entrée historique est désormais `legacy-home.html`.
 
-## Structure
+## Voix et fonctionnement hors ligne
 
-- `index.html` : écrans de l’application
-- `style.css` : interface mobile
-- `training-engine.js` : moteur des quiz et de la progression
-- `training-feedback.js` : corrections détaillées
-- `training-reading.html` : entraînement type 2 en lecture seule
-- `app.js` : compatibilité avec les anciennes pages en cache
-- `words.js` : banque historique
-- `words-debutant.js` : vocabulaire A1
-- `words-moyen.js` : vocabulaire A2–B1
-- `words-confirme.js` : vocabulaire B1–B2
-- `lessons.js` et `phrases-extra.js` : phrases anglaises et traductions
-- `activities-extra.js` : dialogues et grammaire
-- `android/` : projet APK Android
-- `.github/workflows/build-apk.yml` : construction automatique de l’APK
+| Langue / fonction | Source audio |
+| --- | --- |
+| Anglais | Moteur vocal Android ; option Kokoro naturelle hors ligne conservée |
+| Espagnol, français, arabe et allemand | Voix du moteur Android correspondant à la langue choisie |
+| Wolof | Clips de parole synthétique inclus dans l’APK pour les textes du corpus |
+
+La qualité et la disponibilité des voix Android dépendent du moteur, des voix installées et de l’appareil. Certaines voix nécessitent une connexion ou le téléchargement préalable d’un pack vocal. Une voix anglaise ou française ne remplace pas automatiquement une langue indisponible.
+
+Les clips wolof sont produits avec SpeechT5 adapté au wolof. Les modèles et données utilisés, leurs licences et leurs attributions sont documentés dans [la notice audio](audio/wo/THIRD_PARTY_NOTICES.md). Leur couverture et leur intégrité sont contrôlées automatiquement ; le naturel et la justesse de la prononciation restent à valider à l’écoute par un locuteur compétent.
+
+Les textes, activités et clips embarqués sont utilisables hors connexion. La reconnaissance vocale dépend du service Android disponible, peut nécessiter le réseau et n’est pas garantie pour toutes les langues. L’enregistrement et la réécoute locale permettent aussi de s’entraîner ; une transcription absente ne doit pas être présentée comme une validation de prononciation.
+
+## APK de test et application principale
+
+| Variante | Package | Installation |
+| --- | --- | --- |
+| Principale | `com.chasmet.quizanglais` | Mise à jour possible seulement avec la signature historique compatible |
+| Test | `com.chasmet.quizanglais.preview` | Application séparée nommée « Sync 30 Langues Test » |
+
+Le workflow contrôle la présence de la configuration de signature historique puis compare le certificat, le package et le versionCode avec l’APK stable précédente. Si cette vérification est impossible ou échoue, seule la préversion indépendante peut être livrée.
+
+La clé debug de la préversion est propre au build. Elle ne garantit pas la mise à jour en place d’une ancienne préversion ni d’un futur build de test. L’application principale et ses données ne sont pas remplacées par cette variante. Le mécanisme de mise à jour refuse un fichier de signature incompatible.
+
+Une bêta est publiée en **préversion GitHub**, sans modifier la dernière Release stable. La disponibilité réelle se vérifie dans [GitHub Releases](https://github.com/Chasmet/Application-anglais-/releases), avec le fichier APK, son SHA-256 et les métadonnées de signature. Une compilation ou un artefact CI ne constitue pas à lui seul une publication.
+
+## Développement et contrôles
+
+Le workflow `Vérifier et construire Sync 30 Langues` prévoit :
+
+1. Les vérifications JavaScript et tests web.
+2. La génération des clips wolof et leur copie dans les assets Android.
+3. Les tests unitaires Android, la compilation et Android Lint.
+4. Le contrôle des fichiers, du manifeste, de la signature et du hash de l’APK.
+5. Des parcours sur émulateur Android 35 : six langues, choix du sens, écriture RTL, modules, version native, updater, lecture wolof et anciens exercices anglais.
+6. La création d’une Release de test et la vérification des fichiers téléchargés.
+
+Ces contrôles prévus ne remplacent pas la lecture des résultats CI ni un test sur téléphone. Voir [DEVELOPMENT.md](DEVELOPMENT.md) pour les commandes, [RELEASE-NOTES.md](RELEASE-NOTES.md) pour les changements et [CHK-NOTES.md](CHK-NOTES.md) pour les preuves et limites de la livraison.
+
+## Organisation du code
+
+| Fichier / dossier | Rôle |
+| --- | --- |
+| `index.html`, `language-home.js`, `language.css` | Accueil, drapeaux, choix des langues et interface |
+| `course.html`, `language-course.js` | Moteur commun des onze activités |
+| `language-content.js` | Corpus des six langues et références |
+| `language-core.js` | Traductions de l’interface et progression par profil / paire |
+| `learning-core.js` | Stockage, séances et sauvegardes compatibles |
+| `audio-controller.js` | Contrôle des voix et des demandes audio |
+| `legacy-home.html` et pages historiques | Ateliers anglais conservés |
+| `android/` | Application Android, audio natif, enregistrement et updater |
+| `audio/wo/` | Clips wolof générés, manifeste et crédits |
+| `scripts/generate-wolof-audio.py` | Production reproductible des clips du corpus |
+| `.github/workflows/build-apk.yml` | Vérification, compilation et livraison de la préversion |

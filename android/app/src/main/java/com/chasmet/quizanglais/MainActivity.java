@@ -10,6 +10,9 @@ import android.webkit.WebResourceRequest;
 import android.graphics.Bitmap;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.Build;
+import android.speech.RecognitionSupport;
+import android.speech.RecognitionSupportCallback;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -33,14 +36,14 @@ import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Set;
 
-public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
+public class MainActivity extends Activity {
     private static final int REQUEST_RECORD_AUDIO = 41;
     private static final String TTS_UTTERANCE_ID = "quiz-english";
     private static final String TTS_FRENCH_UTTERANCE_ID = "quiz-french";
 
     private WebView webView;
-    private TextToSpeech textToSpeech;
-    private TextToSpeech frenchTextToSpeech;
+    private MultilingualAudioManager multilingualAudio;
+    private LocalRecordingManager localRecording;
     private KokoroTtsManager kokoro;
     private SpeechRecognizer speechRecognizer;
     private UpdateManager updateManager;
@@ -48,22 +51,20 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private AudioManager audioManager;
     private String currentRequestId = "", currentText = "";
     private float currentRate = .78f;
+    private String currentLanguage = "en-US";
     private int recognitionGeneration = 0;
     private boolean destroyed = false;
     private final AudioManager.OnAudioFocusChangeListener focusListener = change -> {
         if (change < 0) runOnUiThread(() -> { stopAllAudio(); cancelRecognition(); evaluate("if(window.onNativeAudioInterrupted)window.onNativeAudioInterrupted();"); });
     };
     private String pendingRecognitionLang = "en-US";
-    private boolean ttsReady = false;
-    private boolean frenchTtsReady = false;
     private boolean recognitionBusy = false;
-    private String activeVoiceName = "Voix anglaise système";
-    private String activeFrenchVoiceName = "Voix française système";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
@@ -74,15 +75,23 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             return insets;
         });
 
-        textToSpeech = new TextToSpeech(this, this);
-        frenchTextToSpeech = new TextToSpeech(this, status -> initFrenchTts(status));
+        multilingualAudio = new MultilingualAudioManager(this);
+        multilingualAudio.setListener(new MultilingualAudioManager.Listener() {
+            public void onStarted(String id) { sendTtsStarted(id); }
+            public void onFinished(String id, String status) { sendTtsFinished(id, status); }
+        });
+        localRecording = new LocalRecordingManager(this);
+        localRecording.setListener((state, message) -> {
+            evaluate("if(window.onNativeRecordingState)window.onNativeRecordingState(" + JSONObject.quote(state) + "," + JSONObject.quote(message) + ");");
+            if (("ready".equals(state) || "error".equals(state)) && audioManager != null) audioManager.abandonAudioFocus(focusListener);
+        });
         kokoro = new KokoroTtsManager(this);
         audioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
         kokoro.setPlaybackListener(new KokoroTtsManager.PlaybackListener() {
             public void onStarted(String id) { sendTtsStarted(id); }
             public void onFinished(String id, boolean success) {
                 if (!id.equals(currentRequestId)) return;
-                if (success) sendTtsFinished(id, "done"); else speakSystem(currentText, currentRate, false, id);
+                if (success) sendTtsFinished(id, "done"); else speakSystem(currentText, currentRate, currentLanguage, id);
             }
         });
         webView = findViewById(R.id.webView);
@@ -121,85 +130,12 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         webView.postDelayed(() -> { if (updateManager != null) updateManager.autoCheck(); }, 1800);
     }
 
-    @Override
-    public void onInit(int status) {
-        if (destroyed || status != TextToSpeech.SUCCESS || textToSpeech == null) return;
-        int result = textToSpeech.setLanguage(Locale.US);
-        ttsReady = result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED;
-        if (ttsReady) {
-            selectBestEnglishVoice();
-            textToSpeech.setPitch(1.0f);
-            textToSpeech.setSpeechRate(0.82f);
-            textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                @Override public void onStart(String utteranceId) { sendTtsStarted(utteranceId); }
-                @Override public void onDone(String utteranceId) { sendTtsFinished(utteranceId, "done"); }
-                @Override public void onError(String utteranceId) { sendTtsFinished(utteranceId, "error"); }
-            });
-        }
-    }
-
-    private void initFrenchTts(int status) {
-        if (destroyed || status != TextToSpeech.SUCCESS || frenchTextToSpeech == null) return;
-        int result = frenchTextToSpeech.setLanguage(Locale.FRANCE);
-        frenchTtsReady = result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED;
-        if (frenchTtsReady) {
-            selectBestFrenchVoice();
-            frenchTextToSpeech.setPitch(1.0f);
-            frenchTextToSpeech.setSpeechRate(0.94f);
-            frenchTextToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                @Override public void onStart(String utteranceId) { sendTtsStarted(utteranceId); }
-                @Override public void onDone(String utteranceId) { sendTtsFinished(utteranceId, "done"); }
-                @Override public void onError(String utteranceId) { sendTtsFinished(utteranceId, "error"); }
-            });
-        }
-    }
-
-    private void selectBestEnglishVoice() {
-        Set<Voice> voices = textToSpeech.getVoices();
-        if (voices == null || voices.isEmpty()) return;
-        Voice bestVoice = null;
-        int bestScore = Integer.MIN_VALUE;
-        for (Voice voice : voices) {
-            Locale locale = voice.getLocale();
-            if (locale == null || !"en".equalsIgnoreCase(locale.getLanguage())) continue;
-            int score = voice.getQuality() * 3 - voice.getLatency() * 25;
-            String country = locale.getCountry();
-            if ("US".equalsIgnoreCase(country)) score += 70; else if ("GB".equalsIgnoreCase(country)) score += 55; else score += 20;
-            if (!voice.isNetworkConnectionRequired()) score += 100000;
-            String name = voice.getName() == null ? "" : voice.getName().toLowerCase(Locale.US);
-            if (name.contains("enhanced") || name.contains("premium") || name.contains("high")) score += 35;
-            if (name.contains("compact") || name.contains("low")) score -= 15;
-            if (score > bestScore) { bestScore = score; bestVoice = voice; }
-        }
-        if (bestVoice != null && textToSpeech.setVoice(bestVoice) == TextToSpeech.SUCCESS) activeVoiceName = bestVoice.getName();
-    }
-
-    private void selectBestFrenchVoice() {
-        Set<Voice> voices = frenchTextToSpeech.getVoices();
-        if (voices == null || voices.isEmpty()) return;
-        Voice bestVoice = null;
-        int bestScore = Integer.MIN_VALUE;
-        for (Voice voice : voices) {
-            Locale locale = voice.getLocale();
-            if (locale == null || !"fr".equalsIgnoreCase(locale.getLanguage())) continue;
-            int score = voice.getQuality() * 3 - voice.getLatency() * 25;
-            String country = locale.getCountry();
-            if ("FR".equalsIgnoreCase(country)) score += 90; else if ("BE".equalsIgnoreCase(country) || "CA".equalsIgnoreCase(country) || "CH".equalsIgnoreCase(country)) score += 45; else score += 20;
-            if (!voice.isNetworkConnectionRequired()) score += 100000;
-            String name = voice.getName() == null ? "" : voice.getName().toLowerCase(Locale.FRANCE);
-            if (name.contains("enhanced") || name.contains("premium") || name.contains("high")) score += 35;
-            if (name.contains("compact") || name.contains("low")) score -= 15;
-            if (score > bestScore) { bestScore = score; bestVoice = voice; }
-        }
-        if (bestVoice != null && frenchTextToSpeech.setVoice(bestVoice) == TextToSpeech.SUCCESS) activeFrenchVoiceName = bestVoice.getName();
-    }
-
     private void evaluate(String script) { if (webView != null && !destroyed) webView.evaluateJavascript(script, null); }
     private void stopAllAudio() {
         currentRequestId = "";
         if (kokoro != null) kokoro.stop();
-        if (textToSpeech != null) textToSpeech.stop();
-        if (frenchTextToSpeech != null) frenchTextToSpeech.stop();
+        if (multilingualAudio != null) multilingualAudio.stop();
+        if (localRecording != null) localRecording.stop();
         if (audioManager != null) audioManager.abandonAudioFocus(focusListener);
     }
     private void sendTtsStarted(String id) { runOnUiThread(() -> { if (id.equals(currentRequestId)) evaluate("if(window.onNativeTtsStarted)window.onNativeTtsStarted(" + JSONObject.quote(id) + ");"); }); }
@@ -211,21 +147,22 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             evaluate("if(window.onNativeTtsFinished)window.onNativeTtsFinished(" + JSONObject.quote(id) + "," + JSONObject.quote(status) + ");");
         });
     }
-    private void speakSystem(String text, float rate, boolean french, String id) {
-        TextToSpeech engine = french ? frenchTextToSpeech : textToSpeech;
-        if (engine == null || !(french ? frenchTtsReady : ttsReady)) { sendTtsFinished(id, "error"); return; }
-        engine.setSpeechRate(Math.max(.4f, Math.min(rate, 1.25f)));
-        if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.ERROR) sendTtsFinished(id, "error");
+    private void speakSystem(String text, float rate, String language, String id) {
+        if (multilingualAudio == null) { sendTtsFinished(id, "not_ready"); return; }
+        multilingualAudio.speak(text, rate, language, id);
     }
     private void speakRequest(String text, float rate, String language, String id) {
         runOnUiThread(() -> {
             stopAllAudio(); cancelRecognition();
             currentRequestId = id; currentText = text; currentRate = rate;
+            Locale locale = MultilingualAudioManager.localeFor(language);
+            if (locale == null) { sendTtsFinished(id, "unsupported"); return; }
+            currentLanguage = locale.toLanguageTag();
             if (text == null || text.trim().isEmpty()) { sendTtsFinished(id, "done"); return; }
             if (audioManager != null && audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { sendTtsFinished(id, "error"); return; }
-            boolean french = language != null && language.startsWith("fr");
-            if (!french && "natural".equals(getSharedPreferences("quiz_anglais_voice", MODE_PRIVATE).getString("engine", "fast")) && kokoro.speak(text, rate, id)) return;
-            speakSystem(text, rate, french, id);
+            // Kokoro's existing model is English-only. Every other language uses its own voice.
+            if ("en".equals(locale.getLanguage()) && "natural".equals(getSharedPreferences("quiz_anglais_voice", MODE_PRIVATE).getString("engine", "fast")) && kokoro != null && kokoro.speak(text, rate, id)) return;
+            speakSystem(text, rate, currentLanguage, id);
         });
     }
     private void cancelRecognition() {
@@ -258,6 +195,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: return "micro déjà occupé";
             case SpeechRecognizer.ERROR_SERVER: return "service de reconnaissance indisponible";
             case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: return "aucune parole détectée";
+            case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED: return "Cette langue n’est pas prise en charge par le moteur vocal. Tu peux répondre au clavier.";
+            case SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE: return "Le module vocal de cette langue doit être installé. Tu peux répondre au clavier.";
             default: return "erreur de reconnaissance (" + code + ")";
         }
     }
@@ -283,27 +222,57 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         });
     }
 
+    private boolean containsLanguage(java.util.List<String> values, Locale locale) {
+        if (values == null) return false;
+        for (String value : values) if (locale.getLanguage().equals(Locale.forLanguageTag(value.replace('_', '-')).getLanguage())) return true;
+        return false;
+    }
     private void startNativeRecognition(String language) {
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) { sendSpeechError("reconnaissance vocale non disponible sur ce téléphone"); return; }
+        Locale locale = MultilingualAudioManager.localeFor(language);
+        if (locale == null) { sendSpeechError("Langue de reconnaissance non prise en charge."); return; }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { sendSpeechError("Reconnaissance vocale non disponible sur ce téléphone. Tu peux répondre au clavier."); return; }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            pendingRecognitionLang = language == null ? "en-US" : language;
+            pendingRecognitionLang = locale.toLanguageTag();
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
             return;
         }
         if (recognitionBusy) return;
-        stopAllAudio();
-        ensureSpeechRecognizer();
-        recognitionBusy = true;
-        String lang = language == null ? "en-US" : language;
+        stopAllAudio(); cancelRecognition(); ensureSpeechRecognizer(); recognitionBusy = true;
+        final int requestGeneration = recognitionGeneration;
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag());
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, locale.toLanguageTag());
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
-        // Let the recognition service choose its endpoint; short forced silences cut off learners.
-        try { speechRecognizer.startListening(intent); }
-        catch (Exception error) { recognitionBusy = false; sendSpeechError("micro indisponible, réessaie"); }
+        Runnable listen = () -> {
+            if (requestGeneration != recognitionGeneration || speechRecognizer == null || destroyed) return;
+            try { speechRecognizer.startListening(intent); }
+            catch (Exception error) { sendSpeechError("Micro indisponible. Tu peux répondre au clavier."); }
+        };
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                speechRecognizer.checkRecognitionSupport(intent, getMainExecutor(), new RecognitionSupportCallback() {
+                    @Override public void onSupportResult(RecognitionSupport support) {
+                        if (requestGeneration != recognitionGeneration) return;
+                        boolean supported = containsLanguage(support.getInstalledOnDeviceLanguages(), locale) || containsLanguage(support.getOnlineLanguages(), locale);
+                        if (supported) listen.run();
+                        else sendSpeechError("Reconnaissance non disponible pour cette langue sur cet appareil. Tu peux écouter puis répondre au clavier.");
+                    }
+                    @Override public void onError(int error) {
+                        if (requestGeneration != recognitionGeneration) return;
+                        // Older engines cannot report their catalog. Wolof must never use a guessed French/English recognizer.
+                        if ("wo".equals(locale.getLanguage())) sendSpeechError("Le moteur ne confirme pas la reconnaissance en wolof. Écoute la leçon et réponds au clavier.");
+                        else listen.run();
+                    }
+                });
+            } catch (Exception error) {
+                if ("wo".equals(locale.getLanguage())) sendSpeechError("Reconnaissance wolof indisponible sur cet appareil. Tu peux répondre au clavier.");
+                else listen.run();
+            }
+        } else if ("wo".equals(locale.getLanguage())) {
+            sendSpeechError("La reconnaissance wolof ne peut pas être vérifiée sur cette version Android. Tu peux répondre au clavier.");
+        } else listen.run();
     }
 
     public final class TtsBridge {
@@ -318,17 +287,43 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             getSharedPreferences("quiz_anglais_voice", MODE_PRIVATE).edit().putString("engine", engine).apply();
             runOnUiThread(() -> { stopAllAudio(); if ("natural".equals(engine)) kokoro.prepare(); });
         }
-        @JavascriptInterface public String getVoiceName() { return "natural".equals(getEngine()) && kokoro != null ? kokoro.getStatus() : activeVoiceName; }
-        @JavascriptInterface public String getFrenchVoiceName() { return activeFrenchVoiceName; }
+        @JavascriptInterface public String getVoiceName() { return "natural".equals(getEngine()) && kokoro != null ? kokoro.getStatus() : multilingualAudio == null ? "Initialisation" : multilingualAudio.getVoiceName("en-US"); }
+        @JavascriptInterface public String getFrenchVoiceName() { return multilingualAudio == null ? "Initialisation" : multilingualAudio.getVoiceName("fr-FR"); }
+        @JavascriptInterface public String getAvailableLanguages() { return multilingualAudio == null ? "[]" : multilingualAudio.getAvailableLanguages(); }
+        @JavascriptInterface public String getLanguageStatus(String language) { return multilingualAudio == null ? "{\"available\":false,\"message\":\"Initialisation\"}" : multilingualAudio.getLanguageStatus(language); }
+        @JavascriptInterface public void installVoices() { runOnUiThread(() -> { try { startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)); } catch (Exception ignored) { } }); }
         @JavascriptInterface public boolean isKokoroReady() { return kokoro != null && kokoro.isReady(); }
-        @JavascriptInterface public boolean isFrenchReady() { return frenchTtsReady; }
+        @JavascriptInterface public boolean isFrenchReady() { return multilingualAudio != null && multilingualAudio.isLanguageReady("fr-FR"); }
     }
     public final class BackupBridge {
         @JavascriptInterface public void exportData(String json) { runOnUiThread(() -> backupManager.exportData(json)); }
         @JavascriptInterface public void importData() { runOnUiThread(() -> backupManager.importData()); }
     }
 
+    private void startLocalRecording() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
+            evaluate("if(window.onNativeRecordingState)window.onNativeRecordingState('error','Autorise le microphone puis appuie de nouveau sur Enregistrer.');");
+            return;
+        }
+        stopAllAudio(); cancelRecognition();
+        if (localRecording == null) return;
+        if (audioManager != null && audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            evaluate("if(window.onNativeRecordingState)window.onNativeRecordingState('error','Le microphone est momentanément indisponible.');"); return;
+        }
+        localRecording.startRecording();
+    }
+    private void playLocalRecording() {
+        stopAllAudio(); cancelRecognition();
+        if (localRecording == null) return;
+        if (audioManager != null && audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return;
+        localRecording.playRecording();
+    }
     public final class SpeechBridge {
+        @JavascriptInterface public void startRecording() { runOnUiThread(MainActivity.this::startLocalRecording); }
+        @JavascriptInterface public void stopRecording() { runOnUiThread(() -> { if (localRecording != null) localRecording.stop(); }); }
+        @JavascriptInterface public void playRecording() { runOnUiThread(MainActivity.this::playLocalRecording); }
+        @JavascriptInterface public boolean hasRecording() { return localRecording != null && localRecording.hasRecording(); }
         @JavascriptInterface public void startRecognition(final String language) { runOnUiThread(() -> startNativeRecognition(language)); }
         @JavascriptInterface public void cancelRecognition() { runOnUiThread(MainActivity.this::cancelRecognition); }
         @JavascriptInterface public boolean isAvailable() { return SpeechRecognizer.isRecognitionAvailable(MainActivity.this); }
@@ -367,7 +362,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         super.onActivityResult(request, result, data);
         if (backupManager != null) backupManager.onResult(request, result, data);
     }
-    @Override protected void onResume() { super.onResume(); if (updateManager != null) updateManager.resumePendingInstall(); }
+    @Override protected void onResume() { super.onResume(); if (updateManager != null) updateManager.resumePendingInstall(); if (multilingualAudio != null) multilingualAudio.refreshVoices(); }
     @Override
     protected void onDestroy() {
         destroyed = true;
@@ -387,8 +382,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             webView.destroy();
         }
         if (kokoro != null) kokoro.release();
-        if (frenchTextToSpeech != null) { frenchTextToSpeech.stop(); frenchTextToSpeech.shutdown(); }
-        if (textToSpeech != null) { textToSpeech.stop(); textToSpeech.shutdown(); }
+        if (multilingualAudio != null) { multilingualAudio.release(); multilingualAudio = null; }
+        if (localRecording != null) { localRecording.release(); localRecording = null; }
         super.onDestroy();
     }
 }

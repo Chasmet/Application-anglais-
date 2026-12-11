@@ -1,14 +1,14 @@
-name: Vérifier et construire Anglais+
+name: Vérifier et construire Sync 30 Langues
 on:
   push:
-    branches: [main]
+    branches: [main, work/multilingual-5.0]
   pull_request:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: anglais-${{ github.workflow }}-${{ github.ref }}
+  group: langues-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   verify:
@@ -22,11 +22,48 @@ jobs:
   android:
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+      primary: ${{ steps.primary.outputs.ready }}
     steps:
       - uses: actions/checkout@v4
+      - name: Lire la version du code
+        id: version
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import pathlib, re
+          text = pathlib.Path('android/app/build.gradle').read_text()
+          version = re.search(r"versionName '([^']+)'", text)[1]
+          assert re.fullmatch(r'\d+\.\d+\.\d+(?:-beta\.\d+)?', version)
+          print('value=' + version)
+          PY
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Restaurer les voix wolof produites pour ce corpus
+        id: wolof-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: audio/wo
+          key: wolof-audio-v1-${{ runner.os }}-${{ hashFiles('language-content.js', 'scripts/generate-wolof-audio.py', 'scripts/requirements-wolof-audio.txt', 'audio/wo/THIRD_PARTY_NOTICES.md') }}
+      - name: Générer les voix wolof du corpus
+        if: steps.wolof-cache.outputs.cache-hit != 'true'
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: |
+          python -m venv "$RUNNER_TEMP/wolof-venv"
+          "$RUNNER_TEMP/wolof-venv/bin/python" -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          "$RUNNER_TEMP/wolof-venv/bin/python" -m pip install --disable-pip-version-check -r scripts/requirements-wolof-audio.txt
+          "$RUNNER_TEMP/wolof-venv/bin/python" scripts/generate-wolof-audio.py
+      - name: Conserver le corpus audio vérifié avant les tests Android
+        if: steps.wolof-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: audio/wo
+          key: ${{ steps.wolof-cache.outputs.cache-primary-key }}
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
@@ -36,48 +73,23 @@ jobs:
       - name: Compiler et tester Android
         working-directory: android
         run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
-      - name: Vérifier les fichiers embarqués
-        run: python scripts/check-apk.py android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Activer KVM
+      - name: Vérifier et conserver immédiatement l’APK de test
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Vérifier le démarrage sur Android 35
-        uses: reactivecircus/android-emulator-runner@v2
+          mkdir -p deliverables
+          APK="Sync30-Langues-v${VERSION}-preview.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "deliverables/$APK"
+          python scripts/check-apk.py "deliverables/$APK"
+          python scripts/verify-release.py "deliverables/$APK" --expected-package com.chasmet.quizanglais.preview --metadata-out "deliverables/${APK}.json"
+          cd deliverables
+          sha256sum "$APK" > "${APK}.sha256"
+      - uses: actions/upload-artifact@v4
         with:
-          api-level: 35
-          target: default
-          arch: x86_64
-          ram-size: 2048M
-          heap-size: 256M
-          disable-animations: true
-          script: bash scripts/smoke-android.sh
-      - name: Conserver l’APK de test séparé
-        uses: actions/upload-artifact@v4
-        with:
-          name: Anglais-Plus-4.1.0-preview
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Sync30-Langues-${{ steps.version.outputs.value }}-preview
+          path: deliverables/*
           if-no-files-found: error
-      - name: Conserver les résultats
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: rapports-android
-          path: |
-            android/app/build/reports/
-            android-smoke-*.xml
-            android-smoke.png
-            android-smoke*.log
-  release:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: android
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - name: Vérifier la configuration de signature
+      - name: Contrôler la présence de la signature historique
         id: signing
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -89,48 +101,116 @@ jobs:
             echo 'ready=true' >> "$GITHUB_OUTPUT"
           else
             echo 'ready=false' >> "$GITHUB_OUTPUT"
-            echo 'APK de test compilé. Publication suspendue : configurer les quatre secrets de signature avec la clé de la version actuellement distribuée. Aucun APK incompatible ne remplace la release existante.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Signature historique indisponible : seule une APK de test séparée est produite. Le package principal et sa release stable restent inchangés. La clé de test de ce build ne garantit pas la compatibilité des futurs builds de test.' >> "$GITHUB_STEP_SUMMARY"
           fi
-      - uses: actions/setup-java@v4
+      - name: Construire et vérifier une mise à jour compatible si la clé existe
+        id: primary
         if: steps.signing.outputs.ready == 'true'
-        with: {distribution: temurin, java-version: '17'}
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-          log-accepted-android-sdk-licenses: false
-        if: steps.signing.outputs.ready == 'true'
-      - uses: gradle/actions/setup-gradle@v4
-        if: steps.signing.outputs.ready == 'true'
-        with: {gradle-version: '8.10.2'}
-      - name: Signer avec la clé privée existante
-        if: steps.signing.outputs.ready == 'true'
+        continue-on-error: true
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/anglais-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.value }}
         run: |
           printf '%s' "$KEYSTORE" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
           chmod 600 "$ANDROID_KEYSTORE_PATH"
           trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
-          cd android
-          gradle --no-daemon :app:assembleRelease
-      - name: Vérifier la compatibilité avant publication
-        if: steps.signing.outputs.ready == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir previous-release
+          (cd android && gradle --no-daemon :app:assembleRelease)
+          mkdir -p previous-release primary-deliverables
           gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir previous-release
-          python scripts/verify-release.py android/app/build/outputs/apk/release/app-release.apk previous-release
-          python scripts/check-apk.py android/app/build/outputs/apk/release/app-release.apk
-      - name: Publier une nouvelle version sans remplacer un ancien APK
-        if: steps.signing.outputs.ready == 'true'
+          APK="Anglais-Plus-v${VERSION}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "primary-deliverables/$APK"
+          python scripts/verify-release.py "primary-deliverables/$APK" previous-release --metadata-out "primary-deliverables/${APK}.json"
+          python scripts/check-apk.py "primary-deliverables/$APK"
+          (cd primary-deliverables && sha256sum "$APK" > "${APK}.sha256")
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - name: Conserver l’APK principal uniquement après comparaison de signature
+        if: steps.primary.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sync30-Langues-${{ steps.version.outputs.value }}-primary
+          path: primary-deliverables/*
+          if-no-files-found: error
+      - name: Signaler une signature historique non validée
+        if: steps.primary.outcome == 'failure'
+        run: echo 'La signature ou la compilation du package principal n’a pas été validée. La version principale ne sera pas publiée ; seule la préversion indépendante testée peut être livrée.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Préparer le contrôle du WebView de test
+        run: python -m pip install --disable-pip-version-check websocket-client==1.8.0
+      - name: Tester les parcours multilingues sur Android 35
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          ram-size: 2048M
+          heap-size: 256M
+          disable-animations: true
+          script: bash scripts/smoke-android.sh
+      - name: Conserver les preuves des tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-android-${{ steps.version.outputs.value }}
+          path: |
+            android/app/build/reports/
+            android-smoke-*.xml
+            android-smoke.png
+            android-smoke-*.png
+            android-smoke*.log
+  release:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/multilingual-5.0')
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Sync30-Langues-${{ needs.android.outputs.version }}-preview
+          path: deliverables
+      - uses: actions/download-artifact@v4
+        if: needs.android.outputs.primary == 'true'
+        with:
+          name: Sync30-Langues-${{ needs.android.outputs.version }}-primary
+          path: deliverables
+      - name: Publier la préversion testée sans changer la dernière version stable
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.android.outputs.version }}
+          PRIMARY: ${{ needs.android.outputs.primary }}
         run: |
-          VERSION=$(python -c "import re;print(re.search(r\"versionName '([^']+)'\",open('android/app/build.gradle').read())[1])")
-          cp android/app/build/outputs/apk/release/app-release.apk "Anglais-Plus-v${VERSION}.apk"
-          sha256sum "Anglais-Plus-v${VERSION}.apk" > "Anglais-Plus-v${VERSION}.apk.sha256"
-          gh release create "v${VERSION}" "Anglais-Plus-v${VERSION}.apk" "Anglais-Plus-v${VERSION}.apk.sha256" --target "$GITHUB_SHA" --title "Anglais+ ${VERSION}" --notes-file RELEASE-NOTES.md
+          if [[ "$VERSION" != *-beta.* && "$PRIMARY" != 'true' ]]; then
+            echo 'Publication stable suspendue : aucune signature historique vérifiée.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Cette version existe déjà : aucun fichier publié ne sera remplacé. Incrémenter la version pour une nouvelle compilation.' >&2
+            exit 1
+          fi
+          cp RELEASE-NOTES.md release-notes-generated.md
+          if [[ "$PRIMARY" != 'true' ]]; then
+            cat >> release-notes-generated.md <<'NOTES'
+
+          ## Installation de cette préversion
+          Cette APK utilise le package séparé `com.chasmet.quizanglais.preview` et ses propres données. Elle ne remplace pas l’application principale. La signature historique n’est pas disponible ou n’a pas été vérifiée. Le certificat de test est généré pour ce build ; la compatibilité d’une future APK de test n’est pas garantie. Aucune clé privée n’est publiée. Les informations publiques de certificat et le SHA-256 sont fournis avec l’APK.
+          NOTES
+          fi
+          FLAGS=()
+          if [[ "$VERSION" == *-beta.* ]]; then
+            FLAGS+=(--prerelease --latest=false)
+          fi
+          gh release create "v${VERSION}" deliverables/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Sync 30 Langues ${VERSION}" --notes-file release-notes-generated.md "${FLAGS[@]}"
+          gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" --json tagName,isPrerelease,isDraft,assets,url
+          mkdir release-readback
+          gh release download "v${VERSION}" --repo "$GITHUB_REPOSITORY" --dir release-readback
+          (cd release-readback && sha256sum --check ./*.sha256)

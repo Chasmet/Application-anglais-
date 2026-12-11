@@ -1,14 +1,25 @@
 {
-  "name":"Quiz Anglais+ 3",
-  "short_name":"Anglais+",
-  "description":"Application complète anglais-français avec niveaux Débutant, Moyen et Confirmé, quiz audio, phrases, dialogues et grammaire.",
-  "lang":"fr",
-  "start_url":"./index.html",
-  "scope":"./",
-  "display":"standalone",
-  "orientation":"portrait",
-  "background_color":"#0b2424",
-  "theme_color":"#0b2424",
-  "categories":["education","kids","language"],
-  "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "name": "Sync 30 Langues",
+  "short_name": "Sync 30 Langues",
+  "description": "Apprends anglais, espagnol, français, arabe, allemand et wolof. Quiz, dialogues, audio et progression par parcours.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101524",
+  "theme_color": "#101524",
+  "categories": [
+    "education",
+    "kids",
+    "language"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

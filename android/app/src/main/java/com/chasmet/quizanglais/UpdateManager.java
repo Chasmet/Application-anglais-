@@ -27,7 +27,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class UpdateManager {
-    private static final String LATEST_URL = "https://api.github.com/repos/Chasmet/Application-anglais-/releases/latest";
+    private static final String RELEASES_URL = "https://api.github.com/repos/Chasmet/Application-anglais-/releases";
+    private static final long AUTO_CHECK_INTERVAL = 15L * 60 * 1000;
     private static final long MAX_APK = 400L * 1024 * 1024;
     private final Activity activity;
     private final WebView webView;
@@ -48,47 +49,63 @@ public final class UpdateManager {
     }
     public boolean isAutoCheckEnabled() { return prefs.getBoolean("auto_check", true); }
     public void setAutoCheckEnabled(boolean enabled) { prefs.edit().putBoolean("auto_check", enabled).apply(); }
-    public void autoCheck() { if (!BuildConfig.DEBUG && isAutoCheckEnabled()) checkLatest(false); }
+    private boolean previewChannel() { return activity.getPackageName().endsWith(".preview"); }
+    private boolean betaChannel() { return previewChannel() || getCurrentVersion().contains("-beta."); }
+    public void autoCheck() {
+        if (isAutoCheckEnabled() && System.currentTimeMillis() - prefs.getLong("last_check", 0) >= AUTO_CHECK_INTERVAL) checkLatest(false);
+    }
     public void checkLatest(boolean userRequested) {
         if (released) return;
-        if (BuildConfig.DEBUG) { sendCheckResult(false, "", "", "Version de test : les mises à jour de l’application principale sont séparées."); return; }
         if (!checking.compareAndSet(false, true)) { if (userRequested) sendError("Une vérification est déjà en cours. Réessaie dans quelques secondes."); return; }
         worker.execute(() -> {
             HttpURLConnection connection = null;
             try {
-                connection = connect(LATEST_URL, 7000);
+                // Preview and beta installations inspect prereleases without changing the stable /latest channel.
+                connection = connect(RELEASES_URL + (betaChannel() ? "?per_page=30" : "/latest"), 7000);
+                if (connection.getResponseCode() == 404) {
+                    expectedUrl = "";
+                    if (userRequested) sendCheckResult(false, "", "", "Aucune mise à jour publiée pour ce canal.");
+                    return;
+                }
                 if (connection.getResponseCode() != 200) throw new IOException("serveur indisponible");
                 ByteArrayOutputStream bytes = new ByteArrayOutputStream();
                 try (InputStream in = connection.getInputStream()) {
                     byte[] buffer = new byte[8192]; int n;
                     while ((n = in.read(buffer)) != -1) { if (bytes.size() + n > 2000000) throw new IOException("réponse invalide"); bytes.write(buffer, 0, n); }
                 }
-                JSONObject release = new JSONObject(bytes.toString(StandardCharsets.UTF_8.name()));
-                String version = release.optString("tag_name", "").replaceFirst("^v", "");
-                if (!UpdatePolicy.validVersion(version)) throw new IOException("version non reconnue");
-                String url = "", hash = ""; long size = 0;
-                JSONArray assets = release.optJSONArray("assets");
-                for (int i = 0; assets != null && i < assets.length(); i++) {
-                    JSONObject asset = assets.getJSONObject(i);
-                    String candidate = asset.optString("browser_download_url", "");
-                    if (UpdatePolicy.officialAsset(candidate, version)) {
-                        url = candidate; hash = asset.optString("digest", "").replaceFirst("^sha256:", ""); size = asset.optLong("size", 0); break;
+                String body = bytes.toString(StandardCharsets.UTF_8.name());
+                JSONArray releases = betaChannel() ? new JSONArray(body) : new JSONArray().put(new JSONObject(body));
+                String version = "", url = "", hash = ""; long size = 0;
+                for (int r = 0; r < releases.length(); r++) {
+                    JSONObject release = releases.getJSONObject(r);
+                    if (release.optBoolean("draft") || (release.optBoolean("prerelease") && !betaChannel())) continue;
+                    String next = release.optString("tag_name", "").replaceFirst("^v", "");
+                    if (!UpdatePolicy.validVersion(next)) continue;
+                    if (!version.isEmpty() && UpdatePolicy.compareVersions(next, version) <= 0) continue;
+                    JSONArray assets = release.optJSONArray("assets");
+                    for (int i = 0; assets != null && i < assets.length(); i++) {
+                        JSONObject asset = assets.getJSONObject(i);
+                        String candidate = asset.optString("browser_download_url", "");
+                        String digest = asset.optString("digest", "").replaceFirst("^sha256:", "");
+                        long length = asset.optLong("size", 0);
+                        if (UpdatePolicy.officialAsset(candidate, next, previewChannel()) && digest.matches("[a-fA-F0-9]{64}") && length > 0 && length <= MAX_APK) {
+                            version = next; url = candidate; hash = digest; size = length; break;
+                        }
                     }
                 }
-                boolean newer = UpdatePolicy.compareVersions(version, getCurrentVersion()) > 0;
-                boolean verifiedMetadata = hash.matches("[a-fA-F0-9]{64}") && size > 0 && size <= MAX_APK;
-                boolean available = newer && !url.isEmpty() && verifiedMetadata;
+                boolean available = !url.isEmpty() && UpdatePolicy.compareVersions(version, getCurrentVersion()) > 0;
                 expectedUrl = available ? url : ""; expectedVersion = version; expectedHash = hash; expectedSize = size;
-                String message = available ? "Nouvelle version " + version + " disponible." : newer ? "La nouvelle version n’est pas encore prête à être installée." : "Application à jour (" + getCurrentVersion() + ").";
+                prefs.edit().putLong("last_check", System.currentTimeMillis()).apply();
+                String message = version.isEmpty() ? "Aucune mise à jour compatible publiée pour ce canal." : available ? "Nouvelle version " + version + " disponible. La signature sera vérifiée avant installation." : "Application à jour (" + getCurrentVersion() + ").";
                 if (userRequested) sendCheckResult(available, version, available ? url : "", message);
-                else if (available) activity.runOnUiThread(() -> { if (!released) Toast.makeText(activity, "Anglais+ : mise à jour disponible dans Réglages", Toast.LENGTH_LONG).show(); });
+                else if (available) activity.runOnUiThread(() -> { if (!released) Toast.makeText(activity, "Sync 30 Langues : mise à jour disponible dans Réglages", Toast.LENGTH_LONG).show(); });
             } catch (Exception error) { if (userRequested) sendError("Vérification impossible : " + message(error)); }
             finally { checking.set(false); if (connection != null) connection.disconnect(); }
         });
     }
     public void downloadAndInstall(String url, String version) {
         if (released) return;
-        if (!UpdatePolicy.officialAsset(url, version) || !url.equals(expectedUrl) || !version.equals(expectedVersion)) { sendError("Vérifie à nouveau les mises à jour avant de télécharger."); return; }
+        if (!UpdatePolicy.officialAsset(url, version, previewChannel()) || !url.equals(expectedUrl) || !version.equals(expectedVersion)) { sendError("Vérifie à nouveau les mises à jour avant de télécharger."); return; }
         if (!downloading.compareAndSet(false, true)) return;
         final String digest = expectedHash; final long size = expectedSize;
         worker.execute(() -> {
@@ -127,7 +144,7 @@ public final class UpdateManager {
     private HttpURLConnection connect(String url, int timeout) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setConnectTimeout(7000); connection.setReadTimeout(timeout); connection.setInstanceFollowRedirects(true);
-        connection.setRequestProperty("User-Agent", "AnglaisPlus-Android"); return connection;
+        connection.setRequestProperty("User-Agent", "Sync30Langues-Android"); return connection;
     }
     private File updateDir() { File dir = new File(activity.getCacheDir(), "updates"); dir.mkdirs(); return dir; }
     @SuppressWarnings("deprecation")
@@ -136,7 +153,7 @@ public final class UpdateManager {
         int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
         PackageInfo installed = pm.getPackageInfo(activity.getPackageName(), flags);
         PackageInfo candidate = pm.getPackageArchiveInfo(apk.getAbsolutePath(), flags);
-        if (candidate == null || !activity.getPackageName().equals(candidate.packageName) || !version.equals(candidate.versionName)) throw new IOException("ce fichier ne correspond pas à Anglais+");
+        if (candidate == null || !activity.getPackageName().equals(candidate.packageName) || !UpdatePolicy.installedVersion(version, previewChannel()).equals(candidate.versionName)) throw new IOException("ce fichier ne correspond pas à cette application");
         long next = Build.VERSION.SDK_INT >= 28 ? candidate.getLongVersionCode() : candidate.versionCode;
         long current = Build.VERSION.SDK_INT >= 28 ? installed.getLongVersionCode() : installed.versionCode;
         if (next <= current) throw new IOException("cette version est déjà installée ou plus ancienne");

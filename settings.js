@@ -29,4 +29,11 @@ $('importBackup').onclick=()=>{if(window.AndroidBackup?.importData)AndroidBackup
 $('backupFile').onchange=async e=>{pendingBackup='';$('restoreBackup').hidden=true;const file=e.target.files[0];if(!file)return;if(file.size>4000000){window.onBackupStatus('Fichier trop volumineux.');return;}try{window.onBackupLoaded(await file.text());}catch(_){window.onBackupStatus('Impossible de lire le fichier.');}e.target.value='';};
 $('restoreBackup').onclick=()=>{try{const count=store.importData(pendingBackup);pendingBackup='';$('restoreBackup').hidden=true;window.onBackupStatus(`${count} éléments restaurés. Retourne à l’accueil pour reprendre.`);}catch(e){window.onBackupStatus(e.message);}};
 window.addEventListener('learning-storage-error',()=>window.onBackupStatus('Stockage insuffisant. Exporte tes progrès avant de libérer de la place.'));voices();
+function languageVoices(){
+ if(!$('languageVoices')||!window.LANGUAGE_CONTENT)return;
+ const content=window.LANGUAGE_CONTENT,demo=content.phrases[0],escape=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ $('languageVoices').innerHTML=Object.entries(content.languages).map(([code,language])=>{const state=LearningAudio.getLanguageStatus(language.locale);return `<div class="language-voice"><strong>${language.flag} ${escape(language.name)}</strong><p>${escape(state.voice||state.message||'En cours de préparation')}${state.bundledCount?' · '+state.bundledCount+' extraits intégrés':''}${state.requiresNetwork?' · connexion nécessaire':''}</p><button data-voice-demo="${code}">🔊 Écouter ${escape(language.name.toLowerCase())}</button></div>`;}).join('');
+ $('languageVoices').querySelectorAll('[data-voice-demo]').forEach(b=>b.onclick=()=>LearningAudio.speak(demo.text[b.dataset.voiceDemo],.82,content.languages[b.dataset.voiceDemo].locale));
+}
+if($('languageVoices')){languageVoices();$('refreshVoices').onclick=languageVoices;$('installVoices').disabled=!window.AndroidTTS?.installVoices;$('installVoices').onclick=()=>LearningAudio.installVoices();}
 })();
