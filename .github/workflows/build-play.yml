@@ -16,7 +16,7 @@ env:
   UPLOAD_CERT_SHA256: 28eb1fc170329f4abdfa7727426f73dc591fa505e1845569e88e3eafe29e1679
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +27,7 @@ jobs:
       - run: python -m py_compile scripts/*.py
       - run: bash -n scripts/smoke-android.sh
   graphics:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +46,7 @@ jobs:
           if-no-files-found: error
   play:
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

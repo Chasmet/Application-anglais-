@@ -89,6 +89,14 @@ La classification finale est calculée par le questionnaire et les organismes co
 
 Lire chaque question et ses exemples dans le formulaire en cours. Les questions qui portent sur les liens externes, la génération de contenu ou le contenu sensible peuvent avoir un libellé plus précis que ces rubriques. Conserver le récapitulatif et le classement effectivement obtenus après soumission.
 
+### Précisions du corpus historique pour les questions IARC
+
+La revue complémentaire de l’anglais historique a repéré une phrase sur l’arrêt du tabac dans `phrases-extra.js` : « He decided to give up smoking last year ». Le contexte encourage l’arrêt, mais il constitue bien une mention de cigarette si le questionnaire vise les simples références. Le tableau de verbes de `grammar-data.js` contient aussi `fight`, `hit`, `steal` et `kiss`, utilisés pour la conjugaison, sans scène d’agression ou de sexualité. `knife` apparaît comme objet de cuisine et `blood` comme mot du corps ; les termes `shoot` et `attack` sont placés dans le thème football.
+
+Le dialogue fictif « Chez le médecin » de `adult-data.js` mentionne infection virale, antibiotiques et paracétamol, avec renvoi à la dose de la boîte. Il s’agit d’un échange pédagogique préécrit, pas d’un diagnostic personnalisé, mais ce contenu est plus substantiel qu’un simple mot de vocabulaire. Ne pas répondre « aucune référence sensible » sans examiner le libellé précis des questions. Les anciens modules restent accessibles depuis le parcours anglais ; le mode enfant change la présentation et ne filtre pas ce corpus.
+
+Aucune scène graphique, sexualité explicite, grossièreté ou mécanisme de pari n’a été repéré par la revue. Ce constat ne constitue ni une classification attribuée ni une validation médicale du dialogue. Le corpus commun des six langues ne contient pas les références historiques énumérées ci-dessus.
+
 ## 6. Contrôles effectués et contrôles restants
 
 **Effectué côté Web :** noms Parloya cohérents ; profils visibles génériques ; identifiants et format de sauvegarde conservés ; liens légaux présents ; interface Play sans téléchargement d’APK ; limites de la fiche contrôlées ; quatre tests publics ajoutés, suite combinée de 65 tests JS passée. Les documents légaux sont autonomes, sans ressource de suivi externe.
