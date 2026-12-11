@@ -10,46 +10,98 @@ import os
 import pathlib
 import re
 import subprocess
+import sys
 
-parser = argparse.ArgumentParser()
-parser.add_argument('apk', type=pathlib.Path)
-parser.add_argument('previous', type=pathlib.Path, nargs='?')
-parser.add_argument('--expected-package', default='com.chasmet.quizanglais')
-parser.add_argument('--metadata-out', type=pathlib.Path)
-args = parser.parse_args()
-sdk = pathlib.Path(os.environ['ANDROID_HOME']) / 'build-tools'
-build_tools = sorted(sdk.iterdir(), key=lambda p: [int(n) for n in re.findall(r'\d+', p.name)])[-1]
+SIGNER_CERTIFICATE = re.compile(
+    r'Signer (?:#[0-9]+|\([^\r\n)]*\)) certificate SHA-256 digest:'
+    r'[ \t]*([0-9a-fA-F]{64})[ \t]*'
+)
 
-def read(apk):
-    signatures = subprocess.check_output([str(build_tools/'apksigner'), 'verify', '--verbose', '--print-certs', str(apk)], text=True)
-    certs = sorted(set(re.findall(r'Signer #\d+ certificate SHA-256 digest: (\w+)', signatures)))
-    assert certs, 'Missing signing certificate'
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def signing_certificates(output):
+    """Accept numbered or SDK-range signers, never Source Stamp/public keys.
+
+    Both certificate labels are emitted by apksigner and documented in AOSP's
+    tools/releasetools/check_target_files_signatures.py. A malformed signer
+    digest must fail even when another signer has a valid digest.
+    """
+    certs = set()
+    for line in output.splitlines():
+        if line.startswith('Signer ') and ' certificate SHA-256 digest:' in line:
+            match = SIGNER_CERTIFICATE.fullmatch(line)
+            require(match is not None, 'Malformed signing certificate SHA-256 digest')
+            certs.add(match[1].lower())
+    require(certs, 'Missing signing certificate')
+    return sorted(certs)
+
+
+def read(apk, build_tools):
+    command = [str(build_tools/'apksigner'), 'verify', '--verbose', '--print-certs', str(apk)]
+    verification = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  text=True, errors='replace', check=False)
+    try:
+        require(verification.returncode == 0,
+                f'apksigner rejected the APK (exit {verification.returncode})')
+        certs = signing_certificates(verification.stdout)
+    except ValueError:
+        print(f'apksigner {build_tools.name} verification output for {apk.name}:', file=sys.stderr)
+        print(verification.stdout, file=sys.stderr)
+        raise
     badging = subprocess.check_output([str(build_tools/'aapt'), 'dump', 'badging', str(apk)], text=True)
     match = re.search(r"package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'", badging)
-    assert match, 'Cannot inspect the APK manifest'
+    require(match is not None, 'Cannot inspect the APK manifest')
     package, code, version = match.groups()
+    with apk.open('rb') as file:
+        digest = hashlib.file_digest(file, 'sha256').hexdigest()
     return {'package': package, 'versionCode': int(code), 'versionName': version, 'certificateSha256': certs,
-            'fileName': apk.name, 'sizeBytes': apk.stat().st_size, 'sha256': hashlib.file_digest(apk.open('rb'), 'sha256').hexdigest()}
+            'fileName': apk.name, 'sizeBytes': apk.stat().st_size, 'sha256': digest,
+            'buildToolsVersion': build_tools.name}
 
-new = read(args.apk)
-assert new['package'] == args.expected_package, 'Wrong package name'
-config = pathlib.Path('android/app/build.gradle').read_text()
-expected = re.search(r"versionName '([^']+)'", config)[1]
-if args.expected_package.endswith('.preview'):
-    expected += '-preview'
-assert new['versionName'] == expected, 'Unexpected APK version'
-assert new['versionCode'] == int(re.search(r'versionCode (\d+)', config)[1]), 'Unexpected APK versionCode'
-new['previousSignatureVerified'] = False
-if args.previous is not None:
-    previous = [read(path) for path in args.previous.glob('*.apk')]
-    matching = [old for old in previous if old['package'] == args.expected_package]
-    assert len(matching) == 1, 'Cannot identify the currently distributed APK'
-    old = matching[0]
-    assert old['certificateSha256'] == new['certificateSha256'], 'Signing certificate differs: keep the existing release and recover its original private key'
-    assert new['versionCode'] > old['versionCode'], 'Version code must increase'
-    new['previousSignatureVerified'] = True
-    new['previousVersionName'] = old['versionName']
-    new['previousVersionCode'] = old['versionCode']
-if args.metadata_out:
-    args.metadata_out.write_text(json.dumps(new, ensure_ascii=False, indent=2) + '\n')
-print(json.dumps(new, ensure_ascii=False))
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('apk', type=pathlib.Path)
+    parser.add_argument('previous', type=pathlib.Path, nargs='?')
+    parser.add_argument('--expected-package', default='com.chasmet.quizanglais')
+    parser.add_argument('--metadata-out', type=pathlib.Path)
+    args = parser.parse_args()
+    # Match the version installed by CI; never silently select a newer SDK tool.
+    build_tools_version = os.environ.get('ANDROID_BUILD_TOOLS_VERSION', '35.0.0')
+    require(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', build_tools_version),
+            'Invalid ANDROID_BUILD_TOOLS_VERSION')
+    build_tools = pathlib.Path(os.environ['ANDROID_HOME']) / 'build-tools' / build_tools_version
+    require(all((build_tools/tool).is_file() for tool in ('apksigner', 'aapt')),
+            f'Android build-tools {build_tools_version} must be installed')
+
+    new = read(args.apk, build_tools)
+    require(new['package'] == args.expected_package, 'Wrong package name')
+    config = pathlib.Path('android/app/build.gradle').read_text()
+    expected = re.search(r"versionName '([^']+)'", config)[1]
+    if args.expected_package.endswith('.preview'):
+        expected += '-preview'
+    require(new['versionName'] == expected, 'Unexpected APK version')
+    require(new['versionCode'] == int(re.search(r'versionCode (\d+)', config)[1]), 'Unexpected APK versionCode')
+    new['previousSignatureVerified'] = False
+    if args.previous is not None:
+        previous = [read(path, build_tools) for path in args.previous.glob('*.apk')]
+        matching = [old for old in previous if old['package'] == args.expected_package]
+        require(len(matching) == 1, 'Cannot identify the currently distributed APK')
+        old = matching[0]
+        require(old['certificateSha256'] == new['certificateSha256'],
+                'Signing certificate differs: keep the existing release and recover its original private key')
+        require(new['versionCode'] > old['versionCode'], 'Version code must increase')
+        new['previousSignatureVerified'] = True
+        new['previousVersionName'] = old['versionName']
+        new['previousVersionCode'] = old['versionCode']
+    if args.metadata_out:
+        args.metadata_out.write_text(json.dumps(new, ensure_ascii=False, indent=2) + '\n')
+    print(json.dumps(new, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

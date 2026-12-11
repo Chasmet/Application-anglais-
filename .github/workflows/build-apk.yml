@@ -92,6 +92,7 @@ jobs:
           cd deliverables
           sha256sum "$APK" > "${APK}.sha256"
       - uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('deliverables/*.apk') != '' }}
         with:
           name: Sync30-Langues-${{ steps.version.outputs.value }}-preview
           path: deliverables/*
