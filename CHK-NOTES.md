@@ -2,7 +2,7 @@
 
 ## État actuel — préparation Google Play, 11 décembre 2026
 
-**FAIT :** l’éditeur a validé l’APK `5.0.0-beta.1-preview`, accepté le nom **Parloya : 6 langues en jeu** et autorisé le début de la mise en ligne. L’AAB public est compilé et signé localement ; la fiche, les visuels et les déclarations sont préparés. Les deux pages légales sont en ligne. **Aucun import d’AAB, aucune soumission et aucune publication Google Play ne sont confirmés.**
+**FAIT :** l’éditeur a validé l’APK `5.0.0-beta.1-preview`, accepté le nom **Parloya : 6 langues en jeu** et autorisé le début de la mise en ligne. L’application est créée dans Play Console, en français de France, avec les choix Application et Payante. L’AAB public est compilé et signé localement ; la fiche, les huit visuels et les déclarations sont enregistrés dans Console. Les deux pages légales sont en ligne. **Aucun AAB n’est importé, aucune version n’est soumise et aucune publication Google Play n’est confirmée.**
 
 Les mentions historiques « validation en attente » plus bas décrivent la livraison précédente : ne pas redemander cette autorisation. L’acceptation de l’éditeur ne vaut pas validation détaillée de toutes les voix, du microphone physique ou des traductions.
 
@@ -14,13 +14,88 @@ Les mentions historiques « validation en attente » plus bas décrivent la livr
 | Éditeur | Sync 30 Numérique |
 | Dépôt / branche | `Chasmet/Application-anglais-` / `work/parloya-play` |
 | Source produit | `43663b92083d4f2b4217340b143bf7fdb777a7bd` |
-| Commit du workflow actuel | `8aea863f0ce54dcdb4ef23ba7e19dd0d91fbae95` |
+| Workflow initial API 36 / 16 Ko | `8aea863f0ce54dcdb4ef23ba7e19dd0d91fbae95` |
+| Correctif du contrôle release | `ae52acb073b475e4a136e240428602206180de37` ; distinction Android `user` / `userdebug` dans le smoke test |
+| Validation release sur image Play Store | `8035f7fe43447f2dc35377ec73ce7ab5b67447b1` ; image API 36 `google_apis_playstore`, exigences `user` / `ro.debuggable=0` pour la release |
+| Correctif OCR des réglages | `b2ebcfe8df20500ac568fae1bd064ec0e6909ce5`, commité et poussé |
+| Préparation du clic preview | `ddd30b1c4106465cbaf66cdef8c3341b7d294d44` ; attente de `document.readyState=complete`, commité et poussé |
+| Workflow de validation actuel | `e20be4c5938a852b521d3e1322b184719b10a178` ; attente bornée de fin des broadcasts avant installation / lancement, journaux mémoire et uptime |
 | Package public / version / versionCode | `com.sync30.parloya` / `5.0.0` / `27` |
 | Android cible | API `36` ; version release non débogable |
 | Compte Play relu | Organisation, identifiant `6943961586606925576` |
-| Création de l’application Play | Demandée une seule fois ; issue inconnue, création non confirmée |
-| Modèle de vente préparé | Application payante au téléchargement ; prix et pays restant à définir |
-| Proposition de prix | `2,99 €` évoqués, **non validés** ; ne pas appliquer sans accord |
+| Application Play créée | Identifiant `4974298646308903941` ; création confirmée le 11 décembre 2026 |
+| Tableau de bord Play | https://play.google.com/console/u/0/developers/6943961586606925576/app/4974298646308903941/app-dashboard |
+| Disponibilité du package public | `com.sync30.parloya` disponible, vérification confirmée ; correspondance du binaire à contrôler à l’import |
+| Langue par défaut | Français de France, `fr-FR`, confirmé dans Console |
+| Type et modèle sélectionnés | `App` / `Paid` ; prix restant à définir |
+| Zones de diffusion en production | Tous les pays/régions proposés sélectionnés et enregistrés ; détail **Add 177 countries / regions** + **Add rest of world**, filtre **Targeted (178)** et France **Targeted** confirmés |
+| Piste de production | **Inactive** ; aucune release de production créée, aucune disponibilité publique actuelle |
+| Vue d’ensemble de la publication | Relecture à **20:35:57, heure de Paris** : **Changes not yet submitted for review** ; bouton **Send app for review** désactivé |
+| Publication gérée | **Managed publishing off**, valeur par défaut conservée |
+| Proposition de prix | `2,99 €` évoqués, **non validés** ; décision demandée de façon asynchrone, réponse toujours en attente |
+| Configuration initiale dans Console | **13 / 14 tâches complètes**, relu à **20:35, heure de Paris** ; seule tâche restante : **Set the price of your app** |
+| Catégorie de la fiche | **App / Education**, enregistrée |
+| Tags de la fiche | **Grammar**, **Language education**, **Pronunciation**, appliqués et confirmés |
+| Coordonnées de la fiche | `skypieachannel@gmail.com` et `https://sync30.onrender.com/numerique/`, enregistrés et confirmés sur la page principale ; téléphone facultatif laissé vide |
+| Fiche française | Textes exacts relus : titre **26 / 30**, description courte **74 / 80**, description longue **2 170 / 4 000** caractères ; fiche enregistrée, **Ready to send for review** |
+| Visuels dans Google Play | Icône **512 × 512**, bannière **1 024 × 500** et **6 captures 1 080 × 1 920** importées et acceptées ; compteur téléphone **6 / 8** |
+| Version interne en préparation | Brouillon `1`, piste `4700885206958380441`, route `/tracks/4700885206958380441/releases/1/prepare` |
+| Préparation de la version interne | Piste **Inactive**, brouillon nommé **5.0.0 (27)**, **2 / 3 étapes**, compteur relu à **20:35, heure de Paris** ; brouillon et testeurs enregistrés, aucun AAB importé |
+
+**FAIT :** le brouillon de version interne est enregistré avec son nom et ses notes françaises. La confirmation « Changes saved » et l’étape « Create a new release » cochée ont été vérifiées.
+
+**FAIT :** liste **Testeurs Parloya Sync 30** créée avec l’adresse principale du propriétaire, soit **1 utilisateur**, et sélection enregistrée sur la piste interne. La liste Rush Studio est restée non sélectionnée et non modifiée. **BLOQUÉ / NON DISPONIBLE :** le lien d’adhésion n’est pas encore accessible ; **Copy link** est désactivé. La piste reste inactive et aucun AAB n’est importé.
+
+**BLOQUÉ à la sélection du fichier :** les premières tentatives n’ont pas ouvert le sélecteur natif et aucun fichier n’avait été envoyé, alors que `foreground=false` était signalé. Une observation fraîche à **19:47:28 UTC** a ensuite confirmé **`foreground=true`**, le bon brouillon interne et le bouton **Upload** visible. La tentative native suivante a également échoué avant transmission : état **`unconfirmed`**, vérification serveur négative, message indiquant que le site n’a pas ouvert son sélecteur et qu’aucun fichier n’a été envoyé. **Le relevé de premier plan avant l’essai n’a pas confirmé l’ouverture du sélecteur pendant l’essai.** L’AAB de **148 856 994 octets** exige toujours un champ fichier activable dans cette WebView. Aucun AAB n’est importé et aucun rejet du binaire par Google n’est établi.
+
+Identifiant de cette tentative : **`parloya-aab-native-foreground-20261211-1948`** ; tâche **`2345166bbdf58a16f2c9e98d88e4afd0e89a`**. Le clic natif direct sur **Upload** a ensuite renvoyé **`action_sent`**, sans ouverture de sélecteur confirmée. CHK est repassé à **`foreground=false`** ; l’observation native montre **BrowserChooserActivity**, « Navigateur classique ». Une nouvelle demande asynchrone a été adressée à l’éditeur pour ouvrir **Navigateur classique** et laisser Play Console visible. **Aucun fichier n’a été envoyé.** Ne pas réutiliser l’identifiant d’une tentative échouée pour prétendre la retenter.
+
+**Relecture précédente à 20:35, heure de Paris :** brouillon interne **1** rouvert, bouton **Upload** visible, aucun AAB présent et `foreground=false` alors signalé. Le constat plus récent de premier plan réel et l’échec d’import qui l’a suivi sont consignés ci-dessus.
+
+**Reprise technique de l’import CHK :** l’analyse de `BrowserNativeUploader.java` au commit `be30b431c9e9e16911056ea4695e4c75b00c01e3` du dépôt `Chasmet/CHK-Agent-Browser` confirme les limites des replis : JavaScript **32 Mio**, flux local **64 Mio** ; l’AAB de 148 856 994 octets exige la voie native `content://`. L’échec observé correspond à l’absence de callback `onShowFileChooser` après **4,5 secondes**. Pour un nouvel essai, relever à nouveau le sélecteur exact du champ et employer un **nouvel identifiant d’opération** : réutiliser l’ancien rejoue son journal d’échec. La capture privée avec `capture=true` n’assure pas le maintien du premier plan après l’observation. La remise réelle au premier plan doit être vérifiée et ne garantit pas, à elle seule, la réussite de l’import.
+
+### Déclarations enregistrées dans Console
+
+| Formulaire | Valeur enregistrée et confirmation |
+| --- | --- |
+| Règles de confidentialité | URL `https://sync30.onrender.com/numerique/parloya/confidentialite.html` enregistrée ; confirmation « Change saved. Send for review » |
+| Accès à l’application / Sign in details | **No restriction** enregistré ; même confirmation ; route `/app-content/testing-credentials` |
+| Publicité / Ads | **No** enregistré ; confirmation « Change saved. Send for review » |
+| Application gouvernementale / Government | **No** enregistré ; même confirmation |
+| Fonctionnalités financières / Financial | **No features** enregistré ; étape 2 : aucune documentation supplémentaire demandée ; même confirmation |
+| Fonctionnalités de santé / Health | **No health features** enregistré ; application pédagogique de langues, sans service de santé ; même confirmation |
+| Statut professionnel / Trader | **Yes**, valeur héritée ; URL des conditions `https://sync30.onrender.com/numerique/parloya/conditions-utilisation.html` enregistrée ; même confirmation |
+| Classification du contenu / IARC | Questionnaire terminé et enregistré ; statut **Completed**, page `content-rating-overview?applied=true` |
+| Public cible | **6–8, 9–12, 13–15, 16–17 ans et 18 ans et plus**, sélectionnés et enregistrés ; aucune tranche avant 6 ans sélectionnée |
+| Sécurité des données | **Aucune collecte, aucun partage**, engagement **Play Families Policy : Yes**, URL de confidentialité correcte ; sauvegarde définitive confirmée par « Change saved. Send for review » |
+
+Ces confirmations attestent l’enregistrement des réponses. Le libellé « Send for review » propose l’étape d’examen et ne prouve pas qu’elle a été déclenchée.
+
+**BLOQUÉ — envoi à l’examen Google :** la vue **Publishing overview** a été relue à **20:35:57, heure de Paris**. Elle affiche **To send changes for review, complete the required steps in the app dashboard** et le bouton **Send app for review** est désactivé. Les déclarations, la fiche et la catégorie figurent dans **Changes not yet submitted for review**. Il s’agit de l’état officiel vérifié : **aucun envoi de l’application à l’examen n’a eu lieu**.
+
+**FAIT — sécurité des données :** après enregistrement du public cible, l’aperçu ne présente plus de blocage. L’absence de collecte et de partage, l’engagement envers Play Families Policy et l’URL correcte ont été vérifiés, puis l’enregistrement définitif confirmé. Le blocage antérieur du bouton « Save » est résolu. Cette sauvegarde ne vaut pas soumission de l’application à Google.
+
+**FAIT — enfants et programme enseignant :** l’attestation standard de respect des obligations de protection des enfants a été cochée après audit ; l’absence de publicité est reprise de la déclaration enregistrée. L’option **Include** du programme **Teacher Approved** a été sélectionnée pour examen. **Aucune approbation par les enseignants ni aucun badge n’ont été obtenus ou revendiqués.**
+
+**FAIT / TESTÉ — fiche française :** la sauvegarde finale a renvoyé la page **Store listings**, où **Default store listing**, datée du **11 décembre 2026**, affiche **Ready to send for review**. Les huit visuels sont acceptés et les textes français exacts ont été relus. Pour la déclaration IA par asset, seule la bannière, composition créative de l’assistant, a été étiquetée ; les captures réelles de l’interface et l’icône SVG préexistante ne l’ont pas été. L’[aide officielle Google sur l’étiquetage des assets](https://support.google.com/googleplay/android-developer/answer/17262077?hl=en) a été consultée. L’action **Label assets and submit** a enregistré les étiquettes, puis **Save** a enregistré la fiche. **Aucun envoi de l’application à Google pour examen ne résulte de ces étapes.** La provenance des captures reste détaillée dans `play-store/graphics/README.md`.
+
+### Classification IARC obtenue
+
+**FAIT / TESTÉ :** questionnaire de catégorie **All Other App Types** terminé et enregistré. La page de résultat affiche **Completed**, avec la mention **Submitted Dec 11, 2026, 7:06 PM** dans l’heure affichée par Console. L’identifiant de certificat est encore affiché **« - »**. Cette soumission concerne uniquement le questionnaire IARC ; aucune version de l’application n’a été soumise à la production.
+
+| Organisme / territoire | Classement réellement affiché |
+| --- | --- |
+| Brésil | Tous âges |
+| ESRB | **Everyone** |
+| PEGI | **3** |
+| USK | Tous âges ; descripteur **Contents for Different Age Groups** |
+| IARC générique | **3+** |
+| Russie | **3+** |
+| Corée du Sud | **3+** |
+
+Le récapitulatif déclare **Medical Drugs : Reference / Rarely** et **Tobacco : Reference / Rarely**, conformément aux références pédagogiques du corpus historique. Violence, peur, sexualité, paris, langage offensant, humour grossier, contenu utilisateur, contenu en ligne, vente de produits soumis à une limite d’âge, localisation, achats numériques, récompenses en argent et navigateur sont déclarés **No** ; fonction principalement éducative **Yes**. Pour la violence, les termes grammaticaux et anatomiques ont été distingués d’un acte ou d’une scène représentée. Le questionnaire ne prétend donc pas à une absence totale de toute référence sensible.
+
+**TESTÉ — cohérence du public cible :** les cinq tranches **6–8, 9–12, 13–15, 16–17 ans et 18 ans et plus** sont enregistrées, et la sécurité des données a pu être sauvegardée définitivement. Le message générique ESRB Teen+ observé auparavant, avant le questionnaire, était une restriction d’interface ; il **ne correspond pas au classement obtenu**, qui est ESRB Everyone.
 
 L’application publique et ses profils visibles ont été renommés. Les identifiants internes et les formats de sauvegarde sont conservés. La variante Play utilise une reconnaissance sur l’appareil quand elle est disponible et des voix TTS déclarées locales ; elle n’active pas de repli vocal distant. L’updater Play ouvre la boutique et ne télécharge pas d’APK externe. La variante directe reste séparée.
 
@@ -35,17 +110,23 @@ L’application publique et ses profils visibles ont été renommés. Les identi
 
 Les fichiers et rapports JSON correspondants sont préparés dans le dossier de livraison `parloya-play-deliverables`, hors du dépôt. Les empreintes ci-dessus identifient les artefacts vérifiés ; un rebuild peut produire d’autres hashes et doit être contrôlé à nouveau.
 
+**FAIT :** l’AAB et les huit PNG de la fiche ont été transférés dans l’espace privé CHK, sous `Parloya-PlayStore-5.0.0/`. L’AAB se trouve à `Parloya-PlayStore-5.0.0/Parloya-5.0.0.aab` ; les visuels sont dans `Parloya-PlayStore-5.0.0/visuels/`.
+
+**TESTÉ :** les fichiers transférés ont été vérifiés sur le téléphone. L’AAB conserve exactement **148 856 994 octets** et le SHA-256 `2fb8d97369f2e3e9658dc4889d2f02b9dcdde987f0c5622149b085630b9bb099` ; les **8 / 8 empreintes PNG concordent**. Ce transfert vers CHK ne constitue pas un téléversement dans Google Play.
+
 ### Résultats de tests actuels
 
 | Contrôle | État confirmé |
 | --- | --- |
 | Tests Java | **TESTÉ : 4 tests réussis** |
 | Android Lint | **TESTÉ : 0 erreur, 7 avertissements** |
-| JavaScript | **TESTÉ : 65 tests réussis en CI** |
-| CI actuelle | [Run 48821276124](https://github.com/Chasmet/Application-anglais-/actions/runs/48821276124) |
-| Vérifications JavaScript et scripts du run | **TESTÉ : job `verify` réussi** |
-| Visuels du run | **TESTÉ : job graphics réussi** |
-| Exécution Android 16 / pages mémoire de 16 Ko | **TESTÉ : job `android_validation` réussi ; pages réelles de 16 384 octets** |
+| JavaScript | **TESTÉ : 65 tests réussis dans le run 48853641207** |
+| CI actuelle | [Run 48862656682](https://github.com/Chasmet/Application-anglais-/actions/runs/48862656682), commit `e20be4c5938a852b521d3e1322b184719b10a178`, lancé à **20:51:43 heure de Paris** |
+| Jalon vérifications du run actuel | **TESTÉ : `verify` 150257462325 réussi** |
+| Jalon visuels du run actuel | `graphics` **150257463149 en cours** au moment du gel documentaire ; verdict final à relire |
+| Jalon Android du run actuel | `android_validation` **150257631303**, résultat encore attendu au moment du gel documentaire (en attente / en cours) |
+| Release CI | **Aucune validation complète confirmée**. Le run précédent `48861250383` a échoué dans la preview après mise à mort du renderer par LMKD ; Play **150255124981** ignoré, OCR et contrôles release non exécutés |
+| Environnement release observé dans le run 48856835119 | Android **`user`**, **`ro.debuggable=0`**, pages **4 096 octets**, WebView **133.0.6943.137** ; ce parcours n’est pas une exécution release 16 Ko |
 | Installation par la piste interne Google Play | **RESTANT À FAIRE** |
 | Microphone physique et écoute complète sur téléphone | **RESTANT À FAIRE** |
 
@@ -62,7 +143,43 @@ Le premier essai Android du run `48817859359` a échoué avant les parcours : l�
 
 **Limite précise :** l’exécution porte sur l’APK Play debug `com.sync30.parloya.preview`, `5.0.0-preview` / `27`, SHA-256 `60dc8d5555aa073d3cc3a017348a3562cbf4340025a6af3d10929a100450ddbe`. L’AAB release signé localement a été vérifié séparément, sans être exécuté par ce job. Les huit bibliothèques natives de ces deux binaires sont identiques par empreinte. Les sons de la CI ont été régénérés ; l’AAB conserve le pack approuvé. Aucune identité des MP3 entre ces deux builds, écoute humaine intégrale ou reconnaissance d’une vraie voix au microphone n’est affirmée.
 
-Le job distinct `play` **150113480154** a échoué uniquement au contrôle initial des quatre secrets GitHub ; aucun livrable release CI n’a été produit. Cela ne remet pas en cause les vérifications de l’AAB signé localement et ne constitue pas un import dans Play Console.
+Le premier passage du job distinct `play` **150113480154** a échoué uniquement au contrôle initial des quatre secrets GitHub ; aucun livrable release CI n’avait alors été produit. **Ce blocage de configuration est résolu :** les quatre secrets ont été ajoutés et leur présence relue dans GitHub. Le job `play` du run **48821276124** a été relancé seul par API, avec une demande acceptée (`success: true`), puis le job **150218378196** a été observé. **TESTÉ sur cette relance :** contrôle des quatre secrets, compilation signée et vérifications du manifeste, du certificat et des alignements de 16 Ko réussis. Les **six parcours multilingues réussis concernent la variante preview**. L’**APK release signé de la CI** a été parcouru sur l’accueil, la sélection des langues, le cours espagnol et son exercice, les retours et les réglages. Ces deux périmètres ne doivent pas être confondus ni attribués à l’AAB original signé localement.
+
+**Échec de la relance `150218378196` :** seule l’assertion d’absence de socket WebView dans `smoke-play-release.py` a échoué. Sur l’image Android `userdebug`, Chromium ignore la demande de désactivation lorsque le système ou l’application est débogable ; le manifeste release contrôlé reste à `debuggable=false`. Le comportement est documenté dans [SharedStatics.java, révision Chromium `930491ddf198e351de441a69f5555b9db5141863`](https://chromium.googlesource.com/chromium/src/+/930491ddf198e351de441a69f5555b9db5141863/android_webview/glue/java/src/com/android/webview/chromium/SharedStatics.java), ainsi que dans `net-debugging.md`, relus lors de l’analyse.
+
+**FAIT :** correctif du contrôle commité sous **`ae52acb073b475e4a136e240428602206180de37`** ; l’assertion reste stricte sur Android `user` et la limite de l’image `userdebug` est signalée. Le run **48853641207** s’est terminé en **failure** : jobs `verify` **150225443912**, `graphics` **150225443270** et `android_validation` **150225781202** réussis, job `play` **150228154046** en échec. La preview a réussi ses six parcours et la lecture wolof ; la compilation release et les contrôles du bundle ont réussi. **L’APK release de ce nouvel essai n’est pas validé et les assertions runtime anti-débogage n’ont pas été atteintes.** Aucune de ces étapes ne constitue un import dans Play Console.
+
+**Diagnostic du run `48853641207` :** démarrage release indiqué `Displayed` en **2,111 secondes**, puis plantage du renderer **WebView 133.0.6943.137**, PID **5290**, par **SIGSEGV** sur le thread **Metrics Backgro**. La pile passe par `libmonochrome`, ART, `KernelSupportsUffd`, `MarkCompact` et `MetricsReporter`. Parloya, PID **5234**, se termine ensuite par **SIGTRAP**, le plantage du renderer n’étant pas pris en charge. Capture et XML montrent **Nexus Launcher** ; l’attente initiale de 45 secondes finit sur `Release screen missing: Apprendre l’espagnol`. Aucun JSON de réussite release ni capture d’accueil release n’est présent dans cet essai.
+
+**Analyse raffinée des journaux :** `cr_seccomp` annonce **CRASHING**, `nr=0x143`, `arg1=0x80001`, soit l’appel **`userfaultfd` sur x86_64** ; Chromium déclenche ensuite volontairement le SIGSEGV. La pression mémoire observée en parallèle n’est pas établie comme cause de ce plantage. Sources primaires relues : [gestionnaire SIGSYS Chromium](https://chromium.googlesource.com/chromium/src/+/master/sandbox/linux/seccomp-bpf-helpers/sigsys_handlers.cc) et [commit du noyau Android `38447e018c92f6ae182067a02a6954fa92b33a73`](https://android.googlesource.com/kernel/common/+/38447e018c92f6ae182067a02a6954fa92b33a73). Le gestionnaire consulté est celui de la branche principale de Chromium ; **le binaire WebView 133 exact n’a pas été symbolisé**. **La présence du correctif noyau de réactivation dans l’image SDK utilisée n’est pas établie.**
+
+**FAIT — validation sur image Play Store :** commit **`8035f7fe43447f2dc35377ec73ce7ab5b67447b1`**, image API 36 **`google_apis_playstore`**, contrôles stricts **build `user` / `ro.debuggable=0`**, journaux de version WebView et d’empreinte système, et maintien de tous les contrôles de plantage. La [documentation Android des images AVD](https://developer.android.com/studio/run/managing-avds) a été relue. Les validations de la **preview en 16 Ko** et des **alignements statiques 16 Ko de la release** restent requises. **Un parcours de l’APK signé sur un environnement 16 Ko n’est pas validé.** Aucun code produit n’est modifié par ce changement de validation. Le run **48856835119**, démarré à **20:18:51 heure de Paris**, s’est terminé en **failure** : `verify` **150236771009**, `graphics` **150236770646** et `android_validation` **150237063743** réussis ; `play` **150239497171** échoué au contrôle UIAutomator des réglages, diagnostic ci-dessous.
+
+Les preuves et le rapport **`Parloya-CI-48853641207-diagnostic.md`** sont conservés dans `parloya-play-deliverables/android-validation/run-48853641207-release-failed/`, hors dépôt. Le rapport et l’archive de diagnostic sont également sauvegardés durablement hors dépôt, **version 1** mise à jour après le diagnostic seccomp. Archive **`Parloya-CI-48853641207-diagnostic.zip`** : **1 478 743 octets**, **32 fichiers**, SHA-256 **`9a9af9886f22be8c1add25392e45f94a12bc42d70c8a2010d7d50395adba35c4`**. Artefact GitHub de preuves **16558469988**, digest **`e6ef93ad88c9c05c9b0797717c8d95ad4c2145004e8700abd4f888dbbf558859`** ; métadonnées de validation **16560385768**, visuels **16557898699**.
+
+Les métadonnées AAB / APK de la CI correspondent par empreinte à celles de la relance précédente, mais restent **distinctes des originaux signés localement**. Les AAB et APK originaux ont été recontrôlés par empreinte et restent inchangés. Ils ne sont pas remplacés par ces artefacts CI et aucun parcours de la CI ne leur est attribué.
+
+### Essai release `user` du run 48856835119
+
+**TESTÉ :** environnement réellement observé **`user` / `ro.debuggable=0`**, pages **4 096 octets**, WebView **133.0.6943.137**. Le parcours de l’APK release signé a franchi l’accueil, la sélection, le cours espagnol, un exercice et deux retours. La capture montre ensuite l’écran **Réglages** et son bouton **Ouvrir Google Play**. Aucun marqueur de plantage ou de refus seccomp n’a été relevé dans cet essai. La preview 16 Ko, job **150237063743**, a réussi ses six parcours et la lecture wolof.
+
+**ÉCHEC du contrôle automatisé release :** UIAutomator ne fournit qu’un nœud WebView « Réglages », sans descendants ; l’attente textuelle du bouton **Ouvrir Google Play** échoue alors que celui-ci est visible sur la capture. Les assertions suivantes sur **le socket WebView, `run-as` et les flags runtime** ne sont pas exécutées. **La release complète reste non validée**, et aucun parcours signé 16 Ko n’est déduit de cet essai en 4 Ko.
+
+**FAIT — correctif du contrôle commité et poussé :** **`b2ebcfe8df20500ac568fae1bd064ec0e6909ce5`**, ajout d’un repli **OCR Tesseract, PSM 6**, uniquement lorsque la WebView UIAutomator ne fournit pas de descendants, pour vérifier la présence du texte **Ouvrir Google Play**. La capture native, le texte OCR et la méthode utilisée sont conservés dans les preuves / le JSON. Aucun clic fondé sur l’OCR, aucune exécution JavaScript et aucun changement de l’application. **TESTÉ localement :** la capture réelle des réglages satisfait le contrôle ; la capture d’accueil ne le satisfait pas. Tous les contrôles `user` / `ro.debuggable=0`, socket, `run-as`, flags, plantages, preview 16 Ko et alignements release 16 Ko sont conservés. Ce repli n’a pas été exécuté par le run **48859456431**, arrêté dans la preview avant le job release.
+
+Rapport **`Parloya-CI-48856835119-diagnostic.md`** et archive dans `parloya-play-deliverables/android-validation/run-48856835119-user-release/`, également sauvegardés durablement hors dépôt. Archive **`Parloya-CI-48856835119-diagnostic.zip`** : **1 971 692 octets**, SHA-256 **`ee4146acf782f2883dc148f3fe81c54770cb2f80b2dc34d323de65501826b6af`**, **41 preuves et 8 synthèses**. Artefacts téléchargés : **16562016506** pour la release, **16561441348** pour la preview 16 Ko ; visuels **16559714977**, métadonnées seules consultées. Les originaux AAB / APK ont été recontrôlés et restent inchangés.
+
+### Échec preview 48859456431 et correctif de préparation du clic
+
+Le run **48859456431** a échoué dans `android_validation` **150246206253** ; le job Play **150248920798** a été ignoré. Les six parcours preview et la lecture wolof ont réussi, mais l’attente des quatre réponses de l’ancien anglais a échoué après un clic sur **5 questions**. La capture et le DOM restent sur la préparation ; `errors=[]`, aucun marqueur de plantage ou de refus seccomp relevé. La vérification finale de persistance n’a pas été atteinte. Ni le repli OCR ni les contrôles release n’ont été exécutés, et les originaux AAB / APK restent inchangés.
+
+Le correctif minimal **`ddd30b1c4106465cbaf66cdef8c3341b7d294d44`**, commité et poussé, attend **`document.readyState=complete`** avant le clic preview, comme le fait déjà la navigation, puis effectue **un seul clic**. `readyState` est enregistré en cas d’échec. Une course d’initialisation est **plausible d’après le source et les traces, mais non prouvée sur l’essai échoué**. Aucun code de l’application n’est modifié. Pour cette correction, seules **la compilation Python et `git diff --check`** ont été effectuées localement ; **aucune reproduction locale dans Chromium n’est revendiquée**, le navigateur local étant indisponible.
+
+Le run **48861250383**, lancé à **20:43:37 heure de Paris**, s’est terminé en échec preview : `verify` (**65 tests**) et `graphics` réussis ; `android_validation` **150252575201** échoué avant le premier cours complet. Les journaux établissent que **LMKD tue le renderer PID 3133**, puis WebView met fin à l’application **PID 2949**. La fermeture du canal CDP est une **conséquence** de ces mises à mort, et non le diagnostic initial à retenir. Cet incident est distinct du refus seccomp du run `48853641207`. **Quick5 n’est pas atteint**, le job Play **150255124981** est ignoré ; ni OCR ni contrôles release exécutés.
+
+Rapport et archive de ce diagnostic sauvegardés durablement, dossier `parloya-play-deliverables/android-validation/run-48861250383-preview-failed/`, hors dépôt. Archive **847 093 octets**, SHA-256 **`4eb2a9846534e2d742d06c1d6ff306368a90a7564dd638a54c327f66dd6a61be`**. Les originaux AAB / APK restent inchangés.
+
+**FAIT — correctif CI seul :** **`e20be4c5938a852b521d3e1322b184719b10a178`**, commité et poussé. Ajout de **`am wait-for-broadcast-idle --flush-broadcast-loopers`**, attente bornée à **60 secondes** avant l’installation et avant le lancement, avec journaux **meminfo / uptime**. Aucun code app modifié. **TESTÉ localement :** syntaxe Bash et `git diff --check` réussis ; méthode vérifiée dans le source Android 16. **L’efficacité runtime n’est pas encore confirmée.** Nouveau run **48862656682**, lancé à **20:51:43 heure de Paris** : `verify` **150257462325** réussi ; `graphics` **150257463149** en cours et résultat `android_validation` **150257631303** encore attendu au moment du gel documentaire. Aucun succès release final n’est déduit de ce jalon.
 
 ### Documents légaux en ligne
 
@@ -81,18 +198,20 @@ La politique décrit aussi la sauvegarde Android (`allowBackup=true`) et l’exp
 
 Certificat public d’importation SHA-256 : `28eb1fc170329f4abdfa7727426f73dc591fa505e1845569e88e3eafe29e1679`.
 
-**BLOQUÉ pour une signature CI reproductible :** la création / disponibilité des quatre secrets GitHub n’est pas confirmée : `PARLOYA_KEYSTORE_BASE64`, `PARLOYA_KEYSTORE_PASSWORD`, `PARLOYA_KEY_ALIAS`, `PARLOYA_KEY_PASSWORD`. Seuls leurs noms sont documentés ici. La compilation et la signature locales réussies ne prouvent pas leur présence dans GitHub.
+**FAIT — configuration GitHub :** les quatre secrets `PARLOYA_KEYSTORE_BASE64`, `PARLOYA_KEYSTORE_PASSWORD`, `PARLOYA_KEY_ALIAS` et `PARLOYA_KEY_PASSWORD` ont été installés par l’interface `github.com`. Chaque sauvegarde a affiché **Repository secret added.**, puis les quatre noms ont été relus dans la liste finale. La clé `.p12` existante reste inchangée. Seuls les noms des secrets sont documentés ici, jamais leurs valeurs. **RESTANT À FAIRE :** obtenir une validation CI release complète, y compris les contrôles socket / `run-as` / flags, à partir du dernier run documenté ci-dessus.
+
+**Historique de l’accès CI :** l’audit initial a constaté qu’aucune API de gestion des secrets n’était exposée par le connecteur GitHub disponible et que `gh` était présent mais non authentifié. La configuration a ensuite été réalisée et vérifiée par l’interface GitHub. Aucune valeur de secret n’est consignée dans ces notes.
 
 La clé utilisée pour les tests est distincte. **Ne pas installer l’APK universel release `com.sync30.parloya` sur le téléphone de l’éditeur :** il est signé par la clé d’importation, qui ne doit pas être assimilée au futur certificat de signature d’application Google Play. Une clé de signature gérée par Google est prévue, mais ce choix n’est pas encore confirmé dans Console. Utiliser une variante de test séparée ou, après import confirmé, la piste interne Play. Ne jamais désinstaller une application existante pour résoudre un conflit de signature sans sauvegarde contrôlée.
 
 ### Blocages et reprise concrète
 
-- **BLOQUÉ :** CHK Android est hors ligne ; aucun test sur le téléphone via ce canal n’est confirmé.
-- **BLOQUÉ :** l’état de la création Play reste inconnu après une seule demande. Relire la Console avant de retenter, afin de ne pas créer de doublon.
-- **BLOQUÉ :** configuration des quatre secrets GitHub non confirmée ; accès / action propriétaire à reprendre selon l’état réel du navigateur.
-- **TESTÉ :** validation Android 16 / 16 Ko terminée ; preuves conservées séparément de l’essai initial en échec.
-- **RESTANT À FAIRE :** confirmer la création de l’application et le package exact dans Console, régler le français comme langue par défaut (le formulaire initial affichait encore `en-US`), puis importer l’AAB signé et vérifier l’acceptation par Play.
-- **RESTANT À FAIRE :** renseigner les déclarations exactes, le public cible, le résultat IARC, le prix autorisé et les pays ; la proposition `2,99 €` n’est pas un accord.
+- **FAIT :** création de l’application Play confirmée sous le compte Organisation indiqué ci-dessus ; français de France et choix `App` / `Paid` confirmés. Reprendre cette application existante, sans en créer une autre.
+- **BLOQUÉ pour l’import :** `foreground=true` a été confirmé à 19:47:28 UTC, mais la tentative native a échoué avant envoi. Le clic direct a seulement renvoyé `action_sent`, sans sélecteur confirmé ; **`foreground=false` est revenu**, avec **BrowserChooserActivity / Navigateur classique** observé. Une nouvelle demande asynchrone pour laisser Play Console visible est déjà envoyée. Aucun fichier envoyé, aucun AAB importé, aucun test fonctionnel de l’application ou du microphone sur le téléphone par ce canal confirmé.
+- **FAIT :** secrets GitHub installés et correctifs CI poussés, dernier commit **`e20be4c5938a852b521d3e1322b184719b10a178`**. L’échec du run **48861250383** vient d’une mise à mort du renderer par LMKD, avant Quick5 et le job Play ; la fermeture CDP en est la conséquence. Le correctif suivant attend la fin des broadcasts et journalise mémoire / uptime, sans changement app ; seules syntaxe Bash et vérification du diff sont validées localement. **RESTANT À FAIRE :** relire le verdict du run **48862656682** et obtenir une validation release complète, sans assimiler les essais à une reproduction Chromium locale ou à un parcours signé 16 Ko.
+- **TESTÉ :** parcours preview Android 16 / 16 Ko réussis dans les runs antérieurs `48821276124` et `48856835119` ; les preuves sont conservées séparément des échecs et du run actuel.
+- **RESTANT À FAIRE :** résoudre la sélection native du fichier puis importer l’AAB signé existant dans le brouillon interne enregistré. Contrôler le package exact, le certificat, le versionCode et l’acceptation par Play. Le binaire local reste inchangé ; aucun import n’est encore effectué.
+- **RESTANT À FAIRE :** renseigner le prix autorisé ; la seule tâche initiale encore ouverte est **Set the price of your app**. Les **178 cibles de diffusion** (**177 pays/régions + rest of world**) sont enregistrées, avec la France ciblée ; il s’agit d’une préparation de diffusion, sans disponibilité publique. Fiche française, huit visuels, coordonnées, catégorie et tags, IARC, public cible et sécurité des données sont enregistrés ; la proposition `2,99 €` n’est pas un accord.
 - **RESTANT À FAIRE :** tester la piste interne, les ressources vocales disponibles, le microphone et la restauration des données, puis soumettre et suivre le statut réel. « Compilé », « importé », « soumis » et « publié » restent des états distincts.
 
 ---
