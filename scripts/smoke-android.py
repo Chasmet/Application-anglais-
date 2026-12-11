@@ -63,11 +63,14 @@ def wait_for(expression, description, timeout=30):
         except (AssertionError, websocket.WebSocketException):
             pass
         time.sleep(0.3)
-    state = evaluate('JSON.stringify({url:location.href,text:document.body?.innerText,errors:window.__smokeErrors})')
+    state = evaluate('JSON.stringify({url:location.href,readyState:document.readyState,text:document.body?.innerText,errors:window.__smokeErrors})')
     pathlib.Path('android-smoke-state.log').write_text(state or '')
     raise AssertionError('Timed out: ' + description + '\n' + str(state))
 
 def click(selector):
+    # A linked page can expose its static controls before trailing scripts bind
+    # their handlers. Wait for those scripts, as navigate() already does.
+    wait_for('document.readyState==="complete"', 'page loaded before clicking ' + selector)
     expression = '''(() => {const e=document.querySelector(SELECTOR);if(!e||e.disabled||!e.getClientRects().length)throw new Error('Control unavailable: '+SELECTOR);e.scrollIntoView({block:'center'});e.click();return true;})()'''
     evaluate(expression.replace('SELECTOR', json.dumps(selector)))
 
