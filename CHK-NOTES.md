@@ -1,3 +1,9 @@
+# Préparation commerciale 5.1.0 / 28 — 12 décembre 2026
+
+Code candidat : intégration Google Play Billing 8.3.0, produit `parloya_monthly` plan `monthly`, `parloya_lifetime`, découverte 3 heures cumulées, confirmation adulte, restauration et vérification de signature côté client. Prix EUR approuvés 2,99 et 6,99 ; pas de prix codés dans les transactions. Clé de licence Play `PARLOYA_BILLING_PUBLIC_KEY` à configurer avant achat ; les paiements restent désactivés en son absence. Limitations et contrôles obligatoires : `play-store/COMMERCIAL-RELEASE.md`. Aucun paiement réel, aucune compilation ni publication 5.1.0 confirmés au moment de ce commit. Variante personnelle non limitée. Pas de changement de clé d'importation.
+
+---
+
 # Reprise commerciale — 12 décembre 2026
 
 **Décision définitive de l'éditeur** : téléchargement gratuit, accès découverte 3 heures, abonnement mensuel 2,99 EUR, achat unique à vie 6,99 EUR, sans publicité, tous pays/régions pris en charge par Google Play. Ce choix remplace l'ancien modèle payant sans achats intégrés et toute ancienne proposition de tarif. 178 cibles de production précédemment enregistrées ; disponibilité des paiements selon marché.

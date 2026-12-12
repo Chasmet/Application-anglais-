@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
     private static final String TTS_FRENCH_UTTERANCE_ID = "quiz-french";
 
     private WebView webView;
+    private CommerceManager commerce;
     private MultilingualAudioManager multilingualAudio;
     private LocalRecordingManager localRecording;
     private KokoroTtsManager kokoro;
@@ -133,6 +134,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new SpeechBridge(), "AndroidSpeech");
         webView.addJavascriptInterface(new UpdateBridge(), "AndroidUpdater");
         webView.addJavascriptInterface(new BackupBridge(), "AndroidBackup");
+        commerce = new CommerceManager(this, webView, () -> { stopAllAudio(); cancelRecognition(); });
         webView.loadUrl("file:///android_asset/index.html");
         webView.postDelayed(() -> { if (updateManager != null) updateManager.autoCheck(); }, 1800);
     }
@@ -385,6 +387,7 @@ public class MainActivity extends Activity {
     }
 
     private void handleBackNavigation() {
+        if (commerce != null && commerce.handleBack()) return;
         final WebView current = webView;
         final String currentUrl = current == null ? null : current.getUrl();
         final String page = currentUrl == null ? null : Uri.parse(currentUrl).getLastPathSegment();
@@ -406,6 +409,7 @@ public class MainActivity extends Activity {
     private void leaveRootScreen() { super.onBackPressed(); }
 
     @Override protected void onPause() {
+        if (commerce != null) commerce.pause();
         stopAllAudio(); cancelRecognition();
         evaluate("if(window.onNativeAudioInterrupted)window.onNativeAudioInterrupted();");
         super.onPause();
@@ -414,10 +418,11 @@ public class MainActivity extends Activity {
         super.onActivityResult(request, result, data);
         if (backupManager != null) backupManager.onResult(request, result, data);
     }
-    @Override protected void onResume() { super.onResume(); if (updateManager != null) updateManager.resumePendingInstall(); if (multilingualAudio != null) multilingualAudio.refreshVoices(); }
+    @Override protected void onResume() { super.onResume(); if (commerce != null) commerce.resume(); if (updateManager != null) updateManager.resumePendingInstall(); if (multilingualAudio != null) multilingualAudio.refreshVoices(); }
     @Override
     protected void onDestroy() {
         destroyed = true;
+        if (commerce != null) commerce.close();
         if (Build.VERSION.SDK_INT >= 33 && platformBackCallback != null) {
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(platformBackCallback);
             platformBackCallback = null;
