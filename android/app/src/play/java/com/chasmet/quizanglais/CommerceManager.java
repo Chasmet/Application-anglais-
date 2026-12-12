@@ -200,9 +200,12 @@ final class CommerceManager implements PurchasesUpdatedListener {
         code.setSingleLine(true);
         code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         code.setHint("Review access code");
+        code.setContentDescription("Review access code");
         menu = new AlertDialog.Builder(host)
             .setTitle("Accès de vérification / Review access")
-            .setMessage("Enter the access code provided by the developer. No purchase is required.")
+            .setMessage(reviewAccess
+                ? "Review access is active for this session. No purchase is required."
+                : "Enter the access code provided by the developer. No purchase is required.")
             .setView(code)
             .setPositiveButton("Unlock", null)
             .setNegativeButton("Retour", (d,w) -> { menu = null; enforce(); })

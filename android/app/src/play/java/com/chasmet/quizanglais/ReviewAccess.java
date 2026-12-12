@@ -5,8 +5,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 final class ReviewAccess {
-    // SHA-256 of a randomly generated, high-entropy access code. Plaintext is supplied only in Play Console.
-    private static final String EXPECTED = "408c94cfeba5a62bc75f703c02e6af03099b63c3b2349cefde3b490648ead2a5";
+    // SHA-256 of a randomly generated, high-entropy access code. Plaintext is kept in a private CI secret and supplied only in Play Console.
+    private static final String EXPECTED = "37ce0446cf89bbb619eaed01fee1429d9b7bedff9dc7d3c8493cfd7c52121289";
     private ReviewAccess() {}
     static boolean verify(String code) { return matches(code, EXPECTED); }
     static boolean matches(String code, String expectedHex) {
@@ -18,3 +18,4 @@ final class ReviewAccess {
         } catch (NoSuchAlgorithmException | IllegalArgumentException error) { return false; }
     }
 }
+

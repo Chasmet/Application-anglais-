@@ -267,6 +267,7 @@ jobs:
         env:
           SMOKE_REQUIRE_USER_BUILD: '1'
           PLAY_RELEASE_APK: play-deliverables/Parloya-5.1.2-universal.apk
+          PARLOYA_REVIEW_ACCESS_CODE: ${{ secrets.PARLOYA_REVIEW_ACCESS_CODE }}
         with:
           api-level: 36
           target: google_apis_playstore

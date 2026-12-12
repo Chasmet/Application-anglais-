@@ -1,3 +1,17 @@
+# 12 décembre 2026 — reprise du candidat 5.1.2 / 30
+
+**FAIT** : les documents du projet et les notes historiques ont été consultés. Le run `49001976455` échoue uniquement dans le job release `150722037820` : après deux retours Android, la capture montre bien l’accueil et son engrenage, mais le XML UIAutomator omet les liens de l’en-tête. Les trois jobs verify, graphics et android_validation étaient réussis. L’erreur `Release screen missing: Réglages` n’est donc pas la preuve d’un bouton absent à l’écran.
+
+**CORRECTION** : le contrôle `settingsLink` devient un bouton HTML nommé « Réglages », de même aspect, qui ouvre toujours `settings.html`. Le test conserve sa recherche par nom et les contrôles de signature, d’absence d’installateur externe et de débogage.
+
+**ACCÈS EXAMINATEUR** : la valeur du code précédent n’est pas récupérable dans les documents ou notes disponibles et n’a pas de sauvegarde documentée. Le candidat 30 n’ayant pas encore été importé selon le dernier état consigné, nouveau code aléatoire 128 bits, uniquement empreinte SHA-256 dans les sources. Secret CI dédié `PARLOYA_REVIEW_ACCESS_CODE`, distinct de la signature et de la licence Billing ; sa valeur ne doit jamais être écrite dans notes, dépôt, rapports ou captures. La même valeur sera renseignée dans Play Console après validation. Le smoke signé doit refuser un mauvais code, accepter le vrai secret et vérifier que l’accès n’est pas conservé après arrêt du processus. Le dialogue expose un état de session lisible, sans modifier la logique de paiement.
+
+**TESTÉ** : syntaxe JavaScript du correctif vérifiée localement. **EN ATTENTE** : nouveau workflow complet, rapports et hash du nouvel AAB. Aucun succès Android de ce correctif, import de la version 30, paiement, soumission ou publication publique n’est encore annoncé à ce stade.
+
+**RESTANT** : valider le candidat signé, confirmer les métadonnées et l’empreinte publique `28eb1fc170329f4abdfa7727426f73dc591fa505e1845569e88e3eafe29e1679`, mettre à jour la piste interne puis le brouillon de production approprié, déclarer l’accès restreint et les instructions de review, vérifier les achats et données/familles/IARC et les pages légales. La version interne 29 est préservée.
+
+---
+
 # 12 décembre 2026 — accès d'examen et candidat 5.1.2 (30)
 
 **FAIT** : production 29 enregistrée, déclaration AD_ID « No » sauvegardée et relue après réouverture ; nouvelle description commerciale 2544 caractères relue dans écran Review. Google quick checks autorisent Submit 12 changes for review. Aucune soumission réalisée.
@@ -448,3 +462,4 @@ La préversion a été publiée avec `latest=false` et la dernière stable reste
 5. Préparer une publication Google Play seulement après validation : identité du produit, package public, signature durable, politique de confidentialité, SDK, permissions, déclarations, fiche et modèle de vente.
 
 **Retour du test utilisateur : en attente.** Aucun résultat de test sur téléphone physique ni aucune validation humaine globale de prononciation ne doit être déduit du succès CI.
+
