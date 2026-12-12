@@ -391,6 +391,11 @@ public class MainActivity extends Activity {
         final WebView current = webView;
         final String currentUrl = current == null ? null : current.getUrl();
         final String page = currentUrl == null ? null : Uri.parse(currentUrl).getLastPathSegment();
+        // Match the settings page Home link and rebuild its accessible content.
+        if ("settings.html".equals(page)) {
+            current.loadUrl("file:///android_asset/index.html");
+            return;
+        }
         if ("course.html".equals(page) || "index.html".equals(page)) {
             current.evaluateJavascript("(function(){return typeof window.appBack==='function' && window.appBack()===true;})()", handled -> {
                 if (destroyed || webView != current || !currentUrl.equals(current.getUrl()) || "true".equals(handled)) return;

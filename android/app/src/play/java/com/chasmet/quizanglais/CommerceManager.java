@@ -34,6 +34,7 @@ final class CommerceManager implements PurchasesUpdatedListener {
     private final AtomicFile ledger;
     private final BillingClient client;
     private final PublicKey publicKey;
+    private final PurchaseAccessState purchaseAccess = new PurchaseAccessState();
     private long used, lastTick, lastRefresh;
     private boolean foreground, closed, paid, connecting, pending, purchaseOpen, reviewAccess;
     private boolean hasAccess() { return paid || reviewAccess; }
@@ -122,32 +123,31 @@ final class CommerceManager implements PurchasesUpdatedListener {
     private void refresh() {
         if (closed || !client.isReady()) return;
         int request = ++generation;
-        ArrayList<Purchase> all = new ArrayList<>();
-        int[] left = {2}; boolean[] success = {true};
         for (String type : Arrays.asList(BillingClient.ProductType.INAPP, BillingClient.ProductType.SUBS)) {
             client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build(), (result, list) ->
                 ui.post(() -> {
                     if (closed || request != generation) return;
-                    success[0] &= ok(result);
-                    if (ok(result)) all.addAll(list);
-                    if (--left[0] == 0) {
-                        if (success[0]) applyPurchases(all, request);
-                        else { account(); paid = false; enforce(); }
-                    }
+                    applyPurchases(type, ok(result) && list != null, list);
                 }));
         }
     }
-    private void applyPurchases(List<Purchase> purchases, int request) {
-        account(); boolean entitled = false; pending = false;
-        for (Purchase p : purchases) {
-            if (!p.getProducts().contains(MONTH) && !p.getProducts().contains(LIFE)) continue;
-            if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) { pending = true; continue; }
-            if (!authentic(p)) continue;
-            if (p.isAcknowledged()) entitled = true;
-            else client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(),
-                result -> ui.post(() -> { if (!closed && request == generation && ok(result)) refresh(); }));
+    private void applyPurchases(String type, boolean querySucceeded, List<Purchase> purchases) {
+        account(); boolean entitled = false, paymentPending = false;
+        if (querySucceeded) {
+            for (Purchase p : purchases) {
+                if (!p.getProducts().contains(MONTH) && !p.getProducts().contains(LIFE)) continue;
+                if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) { paymentPending = true; continue; }
+                if (!authentic(p)) continue;
+                if (p.isAcknowledged()) entitled = true;
+                else client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(),
+                    result -> ui.post(() -> { if (!closed && ok(result)) refresh(); }));
+            }
         }
-        paid = entitled;
+        // An error is unknown, not confirmation that this type has no purchases.
+        // Only a successful query can replace its last confirmed access state.
+        purchaseAccess.record(type, querySucceeded, entitled, paymentPending);
+        paid = purchaseAccess.entitled();
+        pending = purchaseAccess.pending();
         if (hasAccess() && gate != null) { gate.dismiss(); gate = null; }
         enforce();
     }
