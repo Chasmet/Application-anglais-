@@ -49,8 +49,8 @@ android {
             dimension 'distribution'
             applicationId 'com.sync30.parloya'
             targetSdk 36
-            versionCode 29
-            versionName '5.1.1'
+            versionCode 30
+            versionName '5.1.2'
             resValue 'string', 'app_name', 'Parloya'
             signingConfig signingConfigs.playRelease
             buildConfigField 'boolean', 'PLAY_DISTRIBUTION', 'true'

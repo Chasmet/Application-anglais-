@@ -12,6 +12,9 @@ import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.widget.Toast;
+import android.widget.Button;
+import android.widget.EditText;
+import android.text.InputType;
 import com.android.billingclient.api.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -32,7 +35,8 @@ final class CommerceManager implements PurchasesUpdatedListener {
     private final BillingClient client;
     private final PublicKey publicKey;
     private long used, lastTick, lastRefresh;
-    private boolean foreground, closed, paid, connecting, pending, purchaseOpen;
+    private boolean foreground, closed, paid, connecting, pending, purchaseOpen, reviewAccess;
+    private boolean hasAccess() { return paid || reviewAccess; }
     private int generation;
     private AlertDialog gate, menu;
     private final Runnable tick = new Runnable() {
@@ -71,7 +75,7 @@ final class CommerceManager implements PurchasesUpdatedListener {
     }
     private void account() {
         long now = SystemClock.elapsedRealtime();
-        if (foreground && lastTick > 0 && !paid && gate == null && menu == null && !purchaseOpen) {
+        if (foreground && lastTick > 0 && !hasAccess() && gate == null && menu == null && !purchaseOpen) {
             long next = TrialClock.advance(used, now - lastTick);
             if (next != used) { used = next; persist(); }
         }
@@ -90,7 +94,7 @@ final class CommerceManager implements PurchasesUpdatedListener {
         web.removeJavascriptInterface("AndroidCommerce");
         client.endConnection(); ui.removeCallbacksAndMessages(null);
     }
-    boolean handleBack() { if (!TrialClock.allowed(used, paid)) { host.finish(); return true; } return false; }
+    boolean handleBack() { if (!TrialClock.allowed(used, hasAccess())) { host.finish(); return true; } return false; }
     private PublicKey readKey() {
         try { return KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(Base64.decode(BuildConfig.BILLING_PUBLIC_KEY, Base64.DEFAULT))); }
         catch (Exception missing) { return null; }
@@ -144,7 +148,7 @@ final class CommerceManager implements PurchasesUpdatedListener {
                 result -> ui.post(() -> { if (!closed && request == generation && ok(result)) refresh(); }));
         }
         paid = entitled;
-        if (paid && gate != null) { gate.dismiss(); gate = null; }
+        if (hasAccess() && gate != null) { gate.dismiss(); gate = null; }
         enforce();
     }
     @Override public void onPurchasesUpdated(BillingResult result, List<Purchase> purchases) {
@@ -158,7 +162,7 @@ final class CommerceManager implements PurchasesUpdatedListener {
     }
     private void message(String text) { if (!closed && foreground) Toast.makeText(host, text, Toast.LENGTH_LONG).show(); }
     private void enforce() {
-        if (closed || !foreground || TrialClock.allowed(used, paid) || gate != null || menu != null || purchaseOpen || host.isFinishing()) return;
+        if (closed || !foreground || TrialClock.allowed(used, hasAccess()) || gate != null || menu != null || purchaseOpen || host.isFinishing()) return;
         stopAudio.run();
         gate = new AlertDialog.Builder(host).setTitle("Découverte terminée")
             .setMessage(pending ? "Un paiement est en attente. Un parent peut vérifier les droits Google Play." : "Les 3 heures de découverte sont terminées. Demande à un parent ou à un adulte de gérer l’accès.")
@@ -171,13 +175,51 @@ final class CommerceManager implements PurchasesUpdatedListener {
     private void showOffers(boolean locked) {
         if (closed || !foreground || menu != null || purchaseOpen) return;
         account();
+        Button review = new Button(host);
+        review.setText("Accès de vérification / Review access");
+        review.setAllCaps(false);
+        review.setOnClickListener(v -> {
+            if (menu != null) { menu.dismiss(); menu = null; }
+            showReviewAccess();
+        });
         menu = new AlertDialog.Builder(host).setTitle("Espace adulte")
+            .setView(review)
             .setMessage("Les achats sont réservés aux adultes. Si tu es enfant, demande à un parent. Les tarifs et conditions sont affichés par Google Play.")
             .setPositiveButton("Je suis adulte", (d,w) -> { menu = null; loadOffers(); })
             .setNegativeButton("Retour", (d,w) -> { menu = null; enforce(); })
             .setNeutralButton("Restaurer", (d,w) -> { menu = null; connectOrRefresh(); enforce(); }).create();
         menu.setOnCancelListener(d -> { menu = null; enforce(); });
         menu.show();
+    }
+    // Reusable, explicit access credential for the store review team.
+    // This grants the same learning content, not a Google Play purchase.
+    private void showReviewAccess() {
+        if (closed || !foreground || menu != null || purchaseOpen || host.isFinishing()) return;
+        account();
+        EditText code = new EditText(host);
+        code.setSingleLine(true);
+        code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        code.setHint("Review access code");
+        menu = new AlertDialog.Builder(host)
+            .setTitle("Accès de vérification / Review access")
+            .setMessage("Enter the access code provided by the developer. No purchase is required.")
+            .setView(code)
+            .setPositiveButton("Unlock", null)
+            .setNegativeButton("Retour", (d,w) -> { menu = null; enforce(); })
+            .create();
+        menu.setOnCancelListener(d -> { menu = null; enforce(); });
+        menu.show();
+        menu.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            if (!ReviewAccess.verify(code.getText().toString())) {
+                code.setError("Invalid access code");
+                return;
+            }
+            account();
+            reviewAccess = true;
+            menu.dismiss(); menu = null;
+            if (gate != null) { gate.dismiss(); gate = null; }
+            message("Review access unlocked for this session.");
+        });
     }
     private void loadOffers() {
         if (publicKey == null) { message("Paiements indisponibles : configuration Google Play non finalisée."); enforce(); return; }

@@ -12,8 +12,8 @@ env:
   ANDROID_BUILD_TOOLS_VERSION: '36.0.0'
   PARLOYA_BILLING_PUBLIC_KEY: ${{ secrets.PARLOYA_BILLING_PUBLIC_KEY }}
   PLAY_PACKAGE: com.sync30.parloya
-  PLAY_VERSION: '5.1.1'
-  PLAY_VERSION_CODE: '29'
+  PLAY_VERSION: '5.1.2'
+  PLAY_VERSION_CODE: '30'
   UPLOAD_CERT_SHA256: 28eb1fc170329f4abdfa7727426f73dc591fa505e1845569e88e3eafe29e1679
 jobs:
   verify:
@@ -107,7 +107,7 @@ jobs:
           python scripts/check-apk.py "$APK"
           python scripts/check-native-pages.py "$APK" --report android-validation-native.json
           "$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS_VERSION/zipalign" -c -P 16 4 "$APK"
-          python scripts/verify-release.py "$APK" --expected-package com.sync30.parloya.preview --expected-version 5.1.1-preview --expected-version-code 29 --metadata-out android-validation-apk.json
+          python scripts/verify-release.py "$APK" --expected-package com.sync30.parloya.preview --expected-version 5.1.2-preview --expected-version-code 30 --metadata-out android-validation-apk.json
           python - <<'PY'
           import json, pathlib
           metadata = json.loads(pathlib.Path('android-validation-apk.json').read_text())
@@ -126,7 +126,7 @@ jobs:
         env:
           SMOKE_PACKAGE: com.sync30.parloya.preview
           SMOKE_APK: android/app/build/outputs/apk/play/debug/app-play-debug.apk
-          SMOKE_VERSION: 5.1.1-preview
+          SMOKE_VERSION: 5.1.2-preview
           SMOKE_CHANNEL: play
           SMOKE_REQUIRE_16K: '1'
         with:
@@ -142,7 +142,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Parloya-5.1.1-code29-validation-android-16k
+          name: Parloya-5.1.2-code30-validation-android-16k
           path: |
             android/app/build/reports/
             android-validation-*.json
@@ -266,7 +266,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           SMOKE_REQUIRE_USER_BUILD: '1'
-          PLAY_RELEASE_APK: play-deliverables/Parloya-5.1.1-universal.apk
+          PLAY_RELEASE_APK: play-deliverables/Parloya-5.1.2-universal.apk
         with:
           api-level: 36
           target: google_apis_playstore
@@ -282,14 +282,14 @@ jobs:
       - name: Conserver uniquement les livrables Play validés
         uses: actions/upload-artifact@v4
         with:
-          name: Parloya-5.1.1-code29-Play
+          name: Parloya-5.1.2-code30-Play
           path: play-deliverables/
           if-no-files-found: error
       - name: Conserver les preuves de test et captures réelles
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Parloya-5.1.1-code29-preuves
+          name: Parloya-5.1.2-code30-preuves
           path: |
             android/app/build/reports/
             android-smoke*.png
