@@ -22,7 +22,13 @@ test('Parloya public name, store character limits and legal links are consistent
  const listing=JSON.parse(read('play-store/listing-fr.json'));
  assert.equal(listing.title,'Parloya : 6 langues en jeu');assert.ok(listing.title.length<=30);assert.ok(listing.shortDescription.length<=80);assert.ok(listing.fullDescription.length<=4000);
  for(const [key,file]of [['title','title-fr.txt'],['shortDescription','short-description-fr.txt'],['fullDescription','full-description-fr.txt']])assert.equal(read('play-store/'+file).trim(),listing[key]);
- assert.equal(listing.price,'not-set');assert.doesNotMatch(listing.fullDescription,/\bgratuit|\d+[,.]\d{2}\s*€/i);
+ assert.equal(listing.price,'free-download-confirmed');
+ assert.match(listing.fullDescription,/téléchargement est gratuit/i);
+ assert.match(listing.fullDescription,/3 heures d’utilisation cumulée/);
+ assert.match(listing.fullDescription,/abonnement mensuel à renouvellement automatique/);
+ assert.match(listing.fullDescription,/achat unique pour un accès à vie/);
+ assert.doesNotMatch(listing.fullDescription,/aucun achat intégré|\d+[,.]\d{2}\s*€/i);
+ for(const key of ['title','shortDescription','fullDescription']) assert.equal(listing.counts[key],listing[key].length);
  assert.equal(JSON.parse(read('manifest.webmanifest')).name,listing.title);
  const p=await page(t,'index.html');assert.equal(p.d.title,listing.title);assert.match(p.d.querySelector('.wordmark').textContent,/Parloya/);
  const settings=await page(t,'settings.html');assert.equal(settings.d.getElementById('privacyPolicy').href,listing.privacyPolicyUrl);assert.equal(settings.d.getElementById('termsOfUse').href,listing.termsUrl);

@@ -1,3 +1,9 @@
+# Correction CI 5.1.1 — 12 décembre 2026
+
+Run 48986651918 : 64/65 tests JS passés, un échec dans tests/parloya-public.test.cjs qui exigeait encore l'ancien tarif not-set et l'absence du mot gratuit. Graphics réussi ; Android et Play ignorés, aucun AAB 29 créé. Correction : prix de téléchargement gratuit confirmé dans Console, assertions mises à jour pour exiger les trois formules, l'absence d'ancien texte sans achats intégrés et de tarifs fixes dans la description internationale, cohérence des compteurs. Les contrôles de signature, de licence et les tests fonctionnels restent intacts. Nouveau run déclenché par ce commit ; succès non encore confirmé.
+
+---
+
 # Reprise commerciale — licence configurée, 12 décembre 2026
 
 **FAIT** : App pricing relu après reconnexion : Your app is Free, Save changes désactivé. GitHub Actions secrets : confirmation Repository secret added et présence de PARLOYA_BILLING_PUBLIC_KEY dans la liste ; quatre secrets de signature conservés. La valeur de licence publique n'est pas consignée ici.
