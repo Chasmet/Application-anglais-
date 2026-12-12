@@ -1,3 +1,9 @@
+# Addendum commercial 5.1.0 / 28 — 12 décembre 2026
+
+**Cet addendum remplace les anciennes affirmations relatives aux achats et à l'accès.** Les sections historiques ci-dessous décrivent le code 27 et les déclarations déjà enregistrées, pas la nouvelle version. La version 28 intègre Google Play Billing 8.3.0, les produits `parloya_monthly` et `parloya_lifetime`, un compteur local de trois heures, et une interface adulte. Aucun achat ni abonnement réel n'est confirmé. La clé publique de licence doit être présente au build. Mettre à jour dans Play Console : achat numérique (IARC), accès examinateur après expiration, tarification gratuite, données de transaction traitées via le SDK Google Play Billing et obligations Families. Relire le questionnaire exact et les exceptions de collecte/partage avant d'enregistrer : ne pas reprendre automatiquement l'ancienne déclaration « aucune collecte ». Vérifier le comportement réel de restauration, résiliation, paiement en attente et remboursement avant soumission.
+
+---
+
 # Parloya — éléments pour les déclarations Google Play
 
 **État : préparé le 11 décembre 2026 à partir du code, sans soumission de formulaire par ce document.**

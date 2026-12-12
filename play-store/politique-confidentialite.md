@@ -1,7 +1,7 @@
 # Politique de confidentialité — Parloya
 
 **Parloya : 6 langues en jeu — version Android distribuée sur Google Play**  
-**Dernière mise à jour : 11 décembre 2026**
+**Dernière mise à jour : 12 décembre 2026**
 
 ## 1. Éditeur et champ de cette politique
 
@@ -47,7 +47,9 @@ Selon vos paramètres Android et l’appareil, le système peut également sauve
 
 ## 6. Google Play, liens externes et assistance
 
-L’achat éventuel, la distribution et les mises à jour de la version publique passent par Google Play. Parloya ne saisit pas et ne lit pas vos coordonnées bancaires. Les traitements liés au compte Google, à l’achat et au fonctionnement de la boutique relèvent également des informations et conditions de Google Play.
+La distribution, les mises à jour et les achats passent par Google Play Billing. Parloya ne saisit pas et ne lit pas vos coordonnées bancaires. Pour vérifier ou restaurer l’accès, la bibliothèque Google Play Billing fournit à l’application les identifiants de produits, états de transaction, informations signées de l’achat et jetons d’achat nécessaires à la vérification et à l’acquittement auprès de Google Play. Ces informations sont traitées dans l’application et ne sont pas envoyées à un serveur de Sync 30 Numérique par le code actuel. Les traitements du compte et des paiements par Google relèvent aussi des informations de confidentialité de Google Play.
+
+Le compteur de découverte est conservé dans un fichier local privé exclu de la sauvegarde Android. Il mesure la durée cumulée d’utilisation au premier plan ; l’effacement des données ou la désinstallation peut le réinitialiser. La progression et les sauvegardes pédagogiques restent distinctes des achats.
 
 L’application ne télécharge pas d’APK depuis un site externe pour se mettre à jour. Lorsque vous ouvrez volontairement un lien vers Google Play, le site de l’éditeur ou cette politique, le navigateur ou le service concerné peut traiter les informations techniques nécessaires à la connexion, selon ses propres règles.
 

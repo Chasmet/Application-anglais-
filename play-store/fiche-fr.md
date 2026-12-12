@@ -1,6 +1,6 @@
 # Fiche française — Parloya
 
-Préparée le 11 décembre 2026 pour `com.sync30.parloya`. Aucun tarif n’est fixé par ces fichiers.
+Projet commercial 5.1.0 / 28, préparé le 12 décembre 2026 pour `com.sync30.parloya`. À utiliser seulement après configuration et tests des achats Google Play.
 
 ## Titre
 
@@ -36,13 +36,16 @@ Les extraits wolof sont intégrés à l’application. Les autres voix utilisent
 TES PROGRÈS, TON PARCOURS
 Retrouve tes séances en cours, tes étoiles, tes points et les mots à revoir. Les profils séparés permettent à plusieurs personnes de progresser sur le même appareil. Tu peux exporter et restaurer ta progression dans un fichier personnel.
 
-Les activités écrites et les contenus des cours fonctionnent sans connexion. Aucun compte Parloya à créer, aucune publicité et aucun achat intégré. L’installation, les mises à jour et l’ajout de certaines voix peuvent nécessiter Internet.
+Les contenus pédagogiques sont intégrés à l’application. Aucun compte Parloya à créer et aucune publicité.
+
+ACCÈS ET FORMULES
+Le téléchargement est gratuit. Découvre les activités pendant 3 heures d’utilisation cumulée sur ton installation. Ensuite, un adulte peut choisir un abonnement mensuel à renouvellement automatique ou un achat unique pour un accès à vie. Les tarifs locaux, les conditions, la restauration des achats et la gestion de l’abonnement passent par Google Play. Une connexion peut être nécessaire pour vérifier les droits d’accès, installer l’application, la mettre à jour ou ajouter des voix.
 
 Parloya accompagne la pratique : les corrections orales comparent le texte reconnu à la réponse attendue et ne certifient pas un accent ou un niveau de langue.
 
 Édité par Sync 30 Numérique.
 
-2170 caractères sur 4 000.
+2544 caractères sur 4 000.
 
 ## Coordonnées
 

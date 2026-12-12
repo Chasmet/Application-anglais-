@@ -164,8 +164,8 @@ jobs:
           KEY_ALIAS: ${{ secrets.PARLOYA_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.PARLOYA_KEY_PASSWORD }}
         run: |
-          if [[ -z "$STORE" || -z "$STORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
-            echo '::error::Signature Play bloquée : les quatre GitHub Secrets PARLOYA_KEYSTORE_BASE64, PARLOYA_KEYSTORE_PASSWORD, PARLOYA_KEY_ALIAS et PARLOYA_KEY_PASSWORD doivent être présents.'
+          if [[ -z "$STORE" || -z "$STORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" || -z "$PARLOYA_BILLING_PUBLIC_KEY" ]]; then
+            echo '::error::Release Play bloquée : les quatre secrets de signature et PARLOYA_BILLING_PUBLIC_KEY doivent être présents.'
             exit 1
           fi
       - uses: actions/setup-node@v4

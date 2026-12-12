@@ -33,24 +33,31 @@ def main():
     assert application is not None and application.get(a + 'debuggable', 'false') == 'false', 'Release must not be debuggable'
     permissions = sorted(item.get(a + 'name') for item in manifest.findall('uses-permission'))
     assert 'android.permission.REQUEST_INSTALL_PACKAGES' not in permissions, 'External installer permission in Play AAB'
+    assert 'com.android.vending.BILLING' in permissions, 'Billing permission missing'
     config = subprocess.check_output(command + ['dump', 'config', '--bundle=' + str(args.bundle)], text=True)
     assert 'PAGE_ALIGNMENT_16K' in config, 'AAB does not request 16 KB APK alignment'
     signature = json.loads(subprocess.check_output(['java', 'scripts/VerifyBundleSignature.java', str(args.bundle), args.expected_cert_sha256], text=True))
+    import os
+    public_key = os.environ.get('PARLOYA_BILLING_PUBLIC_KEY', '').encode('ascii')
+    assert public_key, 'Missing expected licensing public key'
+    key_found = False
     with zipfile.ZipFile(args.bundle) as archive:
         assert len(archive.namelist()) == len(set(archive.namelist())), 'Duplicate bundle entries'
         for name in archive.namelist():
             if re.fullmatch(r'base/dex/classes\d*\.dex', name):
                 bytecode = archive.read(name)
+                key_found = key_found or public_key in bytecode
                 for forbidden in (b'https://api.github.com/repos/Chasmet/Application-anglais-/releases',
                                   b'android.settings.MANAGE_UNKNOWN_APP_SOURCES', b'application/vnd.android.package-archive'):
                     assert forbidden not in bytecode, 'Direct APK updater compiled into Play: ' + forbidden.decode()
+    assert key_found, 'Expected licensing public key not found in signed DEX'
     result = {'file': args.bundle.name, 'package': args.expected_package,
               'versionName': args.expected_version, 'versionCode': args.expected_version_code,
               'targetSdk': int(sdk.get(a + 'targetSdkVersion')), 'permissions': permissions,
               'debuggable': False, 'bundleAlignment': 'PAGE_ALIGNMENT_16K',
               'sha256': hashlib.sha256(args.bundle.read_bytes()).hexdigest(),
               'sizeBytes': args.bundle.stat().st_size, 'signature': signature,
-              'externalApkUpdaterAbsent': True}
+              'externalApkUpdaterAbsent': True, 'billingPublicKeyPresent': True}
     args.report.write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result))
 

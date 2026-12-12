@@ -11,3 +11,6 @@ Créer les deux produits et leur disponibilité dans Console. Renseigner la clé
 
 ## Tests réels impératifs
 Licence test Google Play : achat mensuel, achat à vie, annulation, paiement en attente, restauration après redémarrage/réinstallation, remboursement/révocation, changement de compte, perte de réseau, expiration des 3 heures, absence de restriction direct. Actualiser les déclarations, politique de confidentialité, conditions, fiche, accès examinateur. Ne pas publier tant que ces tests ne sont pas validés. 
+
+## Garde-fou de livraison
+Le build release exige désormais une clé de licence RSA valide (2048 bits minimum) distincte de la signature d'importation. Le contrôle final du bundle vérifie la permission Billing et la présence de la clé attendue dans le DEX, sans l'afficher. Une compilation signée réalisée sans ce contrôle ne constitue pas un livrable commercial prêt à publier.

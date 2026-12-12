@@ -1,3 +1,15 @@
+# Reprise commerciale du 12 décembre 2026 — contrôle du dossier et blocage Console
+
+**FAIT / TESTÉ** : workflow 48976941166, commit c4205667e23c6a5354713fe29a4dc3ae106c1f0f, quatre jobs réussis. AAB candidat 5.1.0 / 28 extrait du ZIP sur Android dans `Parloya-PlayStore-5.0.0/Commercial-5.1.0/Parloya-5.1.0.aab` ; copie à la racine également vérifiée. Taille 149657794 octets ; SHA-256 0975361a4bc497a30c2b306d3358930b1c12b3e3217ced84bfff2af7a6ecc4e0. Rapport du build : package com.sync30.parloya, API 36, PAGE_ALIGNMENT_16K, debuggable=false, certificat upload 28eb1fc170329f4abdfa7727426f73dc591fa505e1845569e88e3eafe29e1679, 4746 entrées signées. Permission Billing présente. Aucun achat testé. Ne pas confondre ce candidat signé avec un build commercial prêt à vendre : présence de la clé de licence au build non établie.
+
+**FAIT** : clé PUBLIQUE de licence RSA récupérée dans Monetization setup (distincte de la clé privée de signature), non consignée dans ce dépôt public. L'enregistrement de GitHub Secret PARLOYA_BILLING_PUBLIC_KEY n'a pas été confirmé. Nouveau garde-fou release : clé RSA obligatoire et preuve de sa présence dans le DEX signé ; documents de fiche et légaux commerciaux préparés, non déployés et non enregistrés dans Console.
+
+**BLOQUÉ** : sélection de Free confirmée à l'écran ; commande Save changes `dac47859c3b5499271c35f35ed2d380292a9` encore leased à la dernière relecture (Android reconnecting). Observation `37fb94a6901e9005eba168e0cf3aa0c3252c` queued. Ne pas répéter avant lecture des résultats ; réouvrir CHK Android. Pas de changement Free persistant confirmé. Produits pas créés, licence pas configurée, nouvelle release pas importée. Aucun envoi en production. Conserver les anciens fichiers et l'APK personnelle.
+
+**RESTANT** : relire ces tâches, enregistrer Free ; enregistrer la licence dans GitHub Secret sans afficher sa valeur ; lancer un nouveau workflow (le code 28 n'a pas été importé, vérifier avant de le réutiliser), contrôler le nouveau binaire et son SHA-256 ; créer abonnement parloya_monthly / monthly 2,99 EUR et produit parloya_lifetime 6,99 EUR, tous pays compatibles ; actualiser les pages légales hébergées et fiche, déclarations, accès examinateur et contrôle Families ; tester réellement puis soumettre. Le modèle reste sans publicité, 3 heures cumulées offertes, 178 cibles de distribution configurées précédemment.
+
+---
+
 # Préparation commerciale 5.1.0 / 28 — 12 décembre 2026
 
 Code candidat : intégration Google Play Billing 8.3.0, produit `parloya_monthly` plan `monthly`, `parloya_lifetime`, découverte 3 heures cumulées, confirmation adulte, restauration et vérification de signature côté client. Prix EUR approuvés 2,99 et 6,99 ; pas de prix codés dans les transactions. Clé de licence Play `PARLOYA_BILLING_PUBLIC_KEY` à configurer avant achat ; les paiements restent désactivés en son absence. Limitations et contrôles obligatoires : `play-store/COMMERCIAL-RELEASE.md`. Aucun paiement réel, aucune compilation ni publication 5.1.0 confirmés au moment de ce commit. Variante personnelle non limitée. Pas de changement de clé d'importation.

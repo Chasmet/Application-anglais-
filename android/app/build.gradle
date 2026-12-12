@@ -92,6 +92,18 @@ tasks.register('validatePlaySigning') {
             if (!System.getenv(it)) throw new GradleException("Missing release signing input: ${it}")
         }
         if (!file(System.getenv('PARLOYA_KEYSTORE_PATH')).isFile()) throw new GradleException('Play upload keystore is unavailable')
+        // The Play licensing verification key is distinct from the upload signing key.
+        // Never allow a commercial signed release whose purchase verification is disabled.
+        def licenseKey = System.getenv('PARLOYA_BILLING_PUBLIC_KEY')
+        if (!licenseKey) throw new GradleException('Missing PARLOYA_BILLING_PUBLIC_KEY')
+        try {
+            def key = java.security.KeyFactory.getInstance('RSA').generatePublic(
+                new java.security.spec.X509EncodedKeySpec(java.util.Base64.getDecoder().decode(licenseKey)))
+            if (!(key instanceof java.security.interfaces.RSAPublicKey) || key.modulus.bitLength() < 2048)
+                throw new IllegalArgumentException('Invalid RSA key size')
+        } catch (Exception ignored) {
+            throw new GradleException('Invalid PARLOYA_BILLING_PUBLIC_KEY: expected RSA public key, at least 2048 bits')
+        }
     }
 }
 tasks.configureEach {
