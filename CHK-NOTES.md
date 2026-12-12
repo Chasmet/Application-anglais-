@@ -1,3 +1,15 @@
+# Reprise commerciale — 12 décembre 2026
+
+**Décision définitive de l'éditeur** : téléchargement gratuit, accès découverte 3 heures, abonnement mensuel 2,99 EUR, achat unique à vie 6,99 EUR, sans publicité, tous pays/régions pris en charge par Google Play. Ce choix remplace l'ancien modèle payant sans achats intégrés et toute ancienne proposition de tarif. 178 cibles de production précédemment enregistrées ; disponibilité des paiements selon marché.
+
+**FAIT / TESTÉ** : la fiche française a été relue après sauvegarde ; nouvelle bannière `Cropped - Banniere-Parloya.png` (1024x500) présente, ancien logo icon-parloya-512.png et six anciennes captures encore présents lors de la relecture. Le dossier Android Parloya-PlayStore-5.0.0 contient Logo-Parloya.png, Banniere-Parloya.png et quatre nouvelles captures JPEG. L'éditeur a déclaré avoir testé l'APK ; cela ne prouve pas les achats Google Play.
+**BLOQUÉ** : App pricing, passage Paid → Free sélectionné puis Save changes déclenché. La page est restée Submitting, puis après réouverture elle affiche Paid. Pas de sauvegarde Free confirmée. CHK web foreground=false. URL : https://play.google.com/console/u/0/developers/6943961586606925576/app/4974298646308903941/paid-app.
+**TESTÉ (audit de source)** : android/app/build.gradle, AndroidManifest Play et MainActivity.java ne comportent aucune intégration Billing ; index.html/app.js ne proposent pas d'achat. Le binaire versionCode 27 ne correspond pas au modèle commercial demandé. La description Play actuelle contient « aucun achat intégré ». Ne pas promouvoir le code 27 en production pour ce modèle.
+**RESTANT** : implémenter et tester Billing sur la variante Play uniquement (sans toucher direct), produits non consommable et abonnement mensuel, durée découverte et contrôle des accès, restauration, achats pending/annulés/remboursés, vérification des droits et acquittement ; utiliser prix localisés Play. Définir les identifiants de produits avant création, réconcilier avec la Console ; prix EUR de base approuvés ci-dessus. Revoir déclarations et politique de confidentialité selon les flux réels, accès examinateur et protection des enfants. Préparer AAB signé avec versionCode supérieur à 27, même package et clé upload, adapter CI et tests. Importer/tester piste interne puis soumettre. La bannière enregistrée comporte des tarifs/Free et une maquette : Google recommande d'éviter prix et promotions dans les visuels (https://support.google.com/googleplay/android-developer/answer/9866151) ; conserver l'identité approuvée mais préparer une version Store sans tarifs et sans interface fictive, signaler les éléments IA. Les captures réelles doivent être placées dans Phone screenshots et le nouveau logo au format 512x512. 
+**STATUT** : aucune soumission production ni publication publique effectuée ; aucun produit Billing créé ou testé. Ne pas annoncer de mise en vente.
+
+---
+
 # Mise à jour du 12 décembre 2026 — reprise Play Console
 
 **ÉTAT ACTUEL (prime sur les sections historiques ci-dessous).**
