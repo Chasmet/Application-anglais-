@@ -1,3 +1,42 @@
+## Audit de clôture du 12 décembre 2026 — validation commerciale INCOMPLÈTE
+
+**Code audité : `2828e38c7722b8b104c98ab0016c21c9a322ef98`.** Ce bloc documentaire ne change ni le code ni les binaires. Rapport complet demandé en PDF et résumé de reprise préparés.
+
+### FAIT / TESTÉ
+
+- CI finale [49006954860](https://github.com/Chasmet/Application-anglais-/actions/runs/49006954860) : `graphics`, `verify` et `android_validation` réussis ; `play` en échec.
+- **80 cas unitaires distincts réussis** : 65 Node + 5 PurchaseAccessState + 4 TrialClock + 2 ReviewAccess + 4 UpdatePolicy direct. Ne pas compter deux fois les tests direct répétés dans le job signé.
+- Lint : 0 erreur, 8 avertissements. La preview 5.1.2-preview/code30 a été exercée sur Android 16/API36 x86_64, pages mémoire 16 Ko ; six couples de langues, 11 modules rendus, JNI ONNX 1.22 chargé, un extrait wolof joué, sentinelle localStorage conservée après rechargement. Ce n'est pas une validation complète des 30 couples, des 481 sons ou de migration depuis une version publiée.
+- Version Play 5.1.2/code30 compilée et vérifiée statiquement : package `com.sync30.parloya`, non débogable, certificat d'upload attendu, alignement, clé publique Billing présente, mise à jour APK externe absente. La fin du parcours signé n'a pas été validée.
+- AAB produit pendant le job : 149660294 octets ; SHA-256 rapporté par CI `8094f79d6bcb71af705bf38259a5e0e547183a05c2040d4a665b333ba8f484d0`. Aucun artefact binaire validé `Parloya-5.1.2-code30-Play` publié par ce run : l'étape d'envoi était après la barrière ayant échoué.
+- Preuves récupérées et re-hachées : preview `16630448137`, SHA-256 `7f8711a37e0815036a1c560c3b02241c8976e7101a0669f02ac5c34c5e3f75c6` ; signé `16631112063`, SHA-256 `fcb2245cb232582cfe656eb335b08932abf38fd8b754b48e8300d356f623bf1b`.
+- Pages publiques Parloya : dépôt `Chasmet/sync30`, commit `a9134705906fc43fc501d528c63e4ce8b95b66cc`, déploiement `dep-dceokpd9el5s73becc8g` LIVE. Deux URL HTTP 200 relues après publication : [confidentialité](https://sync30.onrender.com/numerique/parloya/confidentialite.html), [conditions](https://sync30.onrender.com/numerique/parloya/conditions-utilisation.html).
+
+### BLOQUÉ / NON DÉMONTRÉ
+
+- Échec actuel du smoke signé : `scripts/smoke-play-release.py:282`, `wait_text('Apprendre l’espagnol')`, après le second Retour depuis le parcours cours/exercice, **AVANT Réglages**. L'accueil est visible sur la capture, mais XML = 6 conteneurs natifs/WebView sans libellés HTML. Distinguer affichage visible et arbre d'accessibilité. Cause profonde non établie.
+- Le run précédent `49005013695` (415e0d9) avait atteint Réglages puis échoué au retour. Ne pas attribuer cet emplacement au dernier run.
+- Environnement signé en échec : Android 16 image Google Play `user`, `ro.debuggable=0`, pages 4 Ko, WebView 133.0.6943.137.
+- Le dernier run n'a pas exercé l'accès reviewer (code incorrect/correct/réinitialisation de session), le retour Réglages ni les contrôles finaux DevTools/run-as. La rotation du secret GitHub `PARLOYA_REVIEW_ACCESS_CODE` est confirmée, mais pas le parcours complet.
+- App access / Sign in details : formulaire préparé avec instructions anglaises adaptées à 5.1.2+, code privé saisi, username vide. Des actions Add/Save ont été envoyées ; la lecture finale reste ambiguë (contrôles désactivés et fenêtre résiduelle). **Sauvegarde persistante non confirmée** : relire avant de recommencer ou de déclarer ce point fait. Ne jamais copier le code dans des notes publiques.
+- Aucun achat Google Play réel/de test, annulation, restauration, remboursement, expiration réelle des 3 heures ni essai sur téléphone physique effectué dans cette intervention.
+- Console relue : piste interne ACTIVE, dernier release **5.1.1 (29) - Parloya Billing**. Le dernier état documenté de production est un brouillon29, non soumis ; production non réouverte lors de cet audit. Version30 ni importée ni soumise. Ne pas annoncer publication publique.
+
+### MÉTHODE À CONSERVER / RESTANT
+
+1. Reproduire sur la même image signée la séquence accueil > espagnol > cours > exercice > Retour > Retour. Capturer à chaque transition activité, écran et arbre, comparer observateur persistant et dumps UIAutomation séparés. Corriger la cause observée ; conserver les assertions et le mode release non débogable.
+2. Relancer la validation complète du code corrigé et ne promouvoir que l'AAB exact d'un run approuvé avec preuves. Recontrôler le versionCode disponible au moment de l'import.
+3. Vérifier offre `parloya_monthly`/plan `monthly` (2,99 €/mois) et `parloya_lifetime`/option `lifetime` (6,99 €), disponibilité par pays et prix localisés. Téléchargement Free + découverte locale de 3 h cumulées au premier plan ; aucune souscription automatique à la fin.
+4. Valider l'accès gratuit permanent pour les examinateurs, relire la déclaration sauvegardée. App access restreint malgré absence de compte.
+5. Installer via Play interne avec testeur de licence et moyen de paiement de test confirmé. Tester PURCHASED/PENDING/refus, acquittement, redémarrage, restauration, renouvellement, résiliation, expiration et remboursement/révocation.
+6. Éviter les doubles achats mensuel/à vie ; l'achat à vie ne prouve pas l'annulation automatique d'un abonnement existant. Définir et tester ce parcours.
+7. Réexaminer Data safety à partir des flux exacts de Billing 8.3.0 et de l'application ; absence de backend ou d'analytics applicatifs ne suffit pas à conclure « aucune donnée ». Actualiser IARC achats intégrés et obligations Families pour la cible incluant des enfants.
+8. Protéger signature, données et variante personnelle `com.chasmet.quizanglais`. Pas de désinstallation non sauvegardée ni d'APK upload-key posée sur une installation signée Play. Les mises à jour de la variante Play restent via Play.
+
+Livrables : `Parloya_Rapport_Complet_Paiements_Google_Play_2026-12-12.pdf`, `Parloya_Resume_Nouveau_Chat_2026-12-12.pdf`, `Parloya_Reprise_Nouveau_Chat_2026-12-12.txt`. Ils détaillent les faits, limites et procédures réutilisables. Ils ne constituent pas une attestation de publication ou de paiement fonctionnel.
+
+---
+
 ## Reprise du 12 décembre 2026 — retour Réglages, droits Billing et pages publiques
 
 - Base testée : `415e0d99619fd1642f3f5a15e0e7bd652fb7770c`. CI [49005013695](https://github.com/Chasmet/Application-anglais-/actions/runs/49005013695) : verify, graphics et android_validation réussis. APK signé compilé et contrôlé statiquement, mais parcours signé arrêté après Retour depuis Réglages : accueil visible sur capture, arbre d'accessibilité sans contrôles. Aucun AAB de ce run déclaré validé ni importé dans Play Console.
