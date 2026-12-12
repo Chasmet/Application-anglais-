@@ -1,3 +1,16 @@
+# Mise à jour du 12 décembre 2026 — reprise Play Console
+
+**ÉTAT ACTUEL (prime sur les sections historiques ci-dessous).**
+- FAIT / TESTÉ : Play Console, compte Organisation 6943961586606925576, application 4974298646308903941 : piste interne Active, release 5.0.0 (27) - Premier test Parloya, Available to internal testers, Released on Dec 12 9:29 AM (heure affichée), Not reviewed. Package affiché com.sync30.parloya. L'ancien blocage d'import AAB est dépassé ; ne pas réimporter ni reconstruire. L'empreinte exacte du bundle importé et le certificat Google de distribution n'ont pas été relus lors de cette reprise.
+- Lien d'adhésion interne vérifié sur l'onglet Testers, bouton Copy link actif : https://play.google.com/apps/internaltest/4700885206958380441.
+- Tableau de bord relu : 13/14 tâches complètes ; Set the price of your app reste ouvert. Prix proposé 2,99 EUR, NON confirmé, aucun changement de prix effectué.
+- GitHub Actions 48862656682 : quatre jobs success (verify, graphics, android_validation, play), relus.
+- RESTANT : installation via le lien de test sur téléphone, microphone physique, restauration de progression, vérification certificat et prix autorisé, promotion en production puis soumission et suivi examen. Pas de publication publique confirmée.
+- BLOQUÉ : connecteur Notes Android renvoie navigateur hors ligne ; note Application anglais non actualisée. Dossier et références historiques ci-dessous conservés. Aucun changement de code ni de clés.
+- AAB original de référence : 148856994 octets, SHA-256 2fb8d97369f2e3e9658dc4889d2f02b9dcdde987f0c5622149b085630b9bb099. Sauvegardes privées : bibliothèque /Création Google play/Parloya-5.0.0.aab et /Création Google play/Parloya-dossier-PlayStore-5.0.0.zip (emplacements déclarés dans dossier de reprise, non relus).
+
+---
+
 # Notes de reprise — Parloya : 6 langues en jeu
 
 ## État actuel — préparation Google Play, 11 décembre 2026
