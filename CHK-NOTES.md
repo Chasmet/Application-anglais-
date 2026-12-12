@@ -1,3 +1,11 @@
+# Reprise commerciale — licence configurée, 12 décembre 2026
+
+**FAIT** : App pricing relu après reconnexion : Your app is Free, Save changes désactivé. GitHub Actions secrets : confirmation Repository secret added et présence de PARLOYA_BILLING_PUBLIC_KEY dans la liste ; quatre secrets de signature conservés. La valeur de licence publique n'est pas consignée ici.
+**DÉCISION TECHNIQUE** : nouveau candidat 5.1.1 / 29 pour distinguer sans ambiguïté le build avec clé de licence du 5.1.0 / 28 déjà livré. Même package, clé upload et tarifs. Garde-fou CI obligatoire. Le build 28 reste archivé, ne pas l'utiliser pour la vente. 
+**RESTANT** : vérifier les tests et le nouvel artefact ; configurer les produits et leur disponibilité, finaliser la fiche / déclarations / pages légales, importer et tester les achats, puis soumettre. Aucun paiement réel ni publication confirmé.
+
+---
+
 # Reprise commerciale du 12 décembre 2026 — contrôle du dossier et blocage Console
 
 **FAIT / TESTÉ** : workflow 48976941166, commit c4205667e23c6a5354713fe29a4dc3ae106c1f0f, quatre jobs réussis. AAB candidat 5.1.0 / 28 extrait du ZIP sur Android dans `Parloya-PlayStore-5.0.0/Commercial-5.1.0/Parloya-5.1.0.aab` ; copie à la racine également vérifiée. Taille 149657794 octets ; SHA-256 0975361a4bc497a30c2b306d3358930b1c12b3e3217ced84bfff2af7a6ecc4e0. Rapport du build : package com.sync30.parloya, API 36, PAGE_ALIGNMENT_16K, debuggable=false, certificat upload 28eb1fc170329f4abdfa7727426f73dc591fa505e1845569e88e3eafe29e1679, 4746 entrées signées. Permission Billing présente. Aucun achat testé. Ne pas confondre ce candidat signé avec un build commercial prêt à vendre : présence de la clé de licence au build non établie.
