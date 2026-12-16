@@ -1,3 +1,13 @@
+## 16 décembre 2026 — Parloya publiée, accès Paiements dans Réglages
+
+- **FAIT** : Play Console production Active, version 5.1.1/code29, 178 pays/régions. Abonnement mensuel et achat à vie présents dans Console, chacun avec une option active. Le tarif prévu reste 2,99 €/mois et 6,99 € à vie en France, trois heures cumulées gratuites. Disponibilité effective des offres et affichage des prix du compte de licence non encore testés.
+- **Constat appareil** : captures et vidéo de l’éditeur (version 5.1.1) montrent l’absence de Paiements dans Réglages. Le code de la branche Play exposait déjà AndroidCommerce.openOffers() depuis le bas de l’accueil principal, pas dans settings.html. Cela ne démontre pas à lui seul l’absence de Billing dans l’APK publiée.
+- **Correction** : section Paiements et abonnement placée au début des Réglages, masquée en web/direct ; le bouton ouvre exactement la boîte native Espace adulte avec paiement et restauration. Aucun prix affiché avant cette porte adulte, aucune transaction déclenchée directement, aucun changement de package, de signature, de tarifs ni de données. Diagnostic visible si le bridge Play est absent ou échoue. La version candidate reste 5.1.2/code30 (vérifier le plus haut code Play avant import).
+- **TESTÉ localement** : 5 tests ciblés Node réussis sur le vrai script intégré (masquage web/direct, disponibilité Play, appel du bridge, bridge manquant, erreur de bridge) et syntaxe Python du smoke vérifiée. Le smoke signé contient désormais une assertion du bouton depuis Réglages, ouverture du dialogue adulte et présence de Restaurer, sans achat.
+- **RESTANT/BLOQUÉ** : CI complète et parcours signé, déjà en échec avant cette correction. AAB validé, piste interne et achats/rétablissement via Google Play avec testeur de licence, vérification du délai découverte sur appareil et publication de mise à jour après validation. Aucun achat ni nouvel AAB importé pendant cette correction.
+ 
+---
+
 ## Audit de clôture du 12 décembre 2026 — validation commerciale INCOMPLÈTE
 
 **Code audité : `2828e38c7722b8b104c98ab0016c21c9a322ef98`.** Ce bloc documentaire ne change ni le code ni les binaires. Rapport complet demandé en PDF et résumé de reprise préparés.
