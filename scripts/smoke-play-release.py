@@ -283,6 +283,12 @@ def main():
     tap_text('Réglages')
     wait_text('Ouvrir Google Play', visual_fallback=True)
     capture('05-reglages-release')
+    tap_text(REVIEW_HOME, scroll=True)
+    wait_text('Je suis adulte')
+    wait_text('Restaurer')
+    capture('05b-espace-adulte-depuis-reglages')
+    tap_text('Retour')
+    wait_text('Ouvrir Google Play', visual_fallback=True)
     tree = dump()
     settings_text = labels(tree)
     visual_log = pathlib.Path('play-smoke-visual-text.log')
@@ -333,7 +339,7 @@ def main():
               'visualTextAssertions': visual_text_assertions,
               'reviewAccess': review_report,
               'scenarios': ['six-language home', 'source/target selection', 'Spanish course', 'reading exercise',
-                            'Android back twice', 'Google Play settings', 'review access invalid code',
+                            'Android back twice', 'Google Play settings', 'adult billing entry from settings', 'review access invalid code',
                             'review access active session', 'review access reset after restart'], 'screenshots': screenshots}
     pathlib.Path('play-smoke-release.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report))
