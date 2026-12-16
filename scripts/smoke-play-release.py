@@ -87,6 +87,30 @@ def wait_text(text, timeout=45, visual_fallback=False):
     raise AssertionError('Release screen missing: ' + text)
 
 
+def home_visible_in_ocr(file):
+    # The cards have accessible names such as "Apprendre l’espagnol",
+    # but visually show shorter labels. Verify the actual home screen
+    # rather than expecting an aria-label in OCR.
+    recognized = normalized(image_text(file))
+    return ('je veux apprendre' in recognized
+            and all(re.search(r'\b' + label + r'\b', recognized)
+                    for label in ('parloya', 'anglais', 'espagnol')))
+
+
+def wait_home_after_settings(timeout=45):
+    until = time.monotonic() + timeout
+    while time.monotonic() < until:
+        tree = dump()
+        if normalized('Apprendre l’espagnol') in labels(tree):
+            return tree
+        if capture('home-after-settings'):
+            if home_visible_in_ocr('play-smoke-home-after-settings.png'):
+                visual_text_assertions.append('Home after Settings: Parloya, Je veux apprendre, Anglais, Espagnol')
+                return tree
+        time.sleep(.8)
+    raise AssertionError('Home after Settings not visible in accessibility or screenshots')
+
+
 def node_bounds(node):
     bounds = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds', ''))
     if bounds is None or node.get('enabled') == 'false':
@@ -112,8 +136,17 @@ def scroll_to_control(text, max_scrolls=12):
     # A label with zero-height bounds is off screen and must never be tapped.
     for attempt in range(max_scrolls + 1):
         tree = dump()
-        if visible_controls(tree, text):
-            return tree
+        matches = visible_controls(tree, text)
+        if matches:
+            return matches[0][2:]
+        # Review entry lives below the home language cards. Only before
+        # opening a protected dialog, locate the exact visible button.
+        if text == REVIEW_HOME and capture('home-review-control'):
+            bounds = visual_control_bounds('play-smoke-home-review-control.png', text)
+            if bounds:
+                x1, y1, x2, y2 = bounds
+                visual_text_assertions.append('Home review entry: ' + text)
+                return (x1+x2)//2, (y1+y2)//2
         if attempt == max_scrolls:
             break
         viewports = [node_bounds(node) for node in tree.iter('node')
@@ -131,10 +164,12 @@ def scroll_to_control(text, max_scrolls=12):
 
 
 def tap_text(text, scroll=False):
-    tree = scroll_to_control(text) if scroll else wait_text(text)
-    matches = visible_controls(tree, text)
-    assert matches, 'No visible release control: ' + text
-    _, _, x, y = matches[0]
+    if scroll:
+        x, y = scroll_to_control(text)
+    else:
+        matches = visible_controls(wait_text(text), text)
+        assert matches, 'No visible release control: ' + text
+        _, _, x, y = matches[0]
     adb('shell', 'input', 'tap', str(x), str(y))
 
 
@@ -354,7 +389,7 @@ def main():
         assert installer_text not in settings_text, 'External updater visible in Play release'
 
     adb('shell', 'input', 'keyevent', '4')
-    wait_text('Apprendre l’espagnol')
+    wait_home_after_settings()
     review_report = test_review_access(review_code)
 
     pid = adb('shell', 'pidof', PACKAGE).strip()
