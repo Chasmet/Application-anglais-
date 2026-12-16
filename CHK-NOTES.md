@@ -1,3 +1,14 @@
+## 16 décembre 2026 — reprise test signé des paiements (11 h 54 Paris)
+
+- **FAIT** : CI [49776605262](https://github.com/Chasmet/Application-anglais-/actions/runs/49776605262), commit `8928af2bc7f0936f67688317a19d543e044c4987` : verify, graphics, android_validation réussis ; play a construit et contrôlé statiquement AAB 5.1.2/code30 (149660763 octets, SHA-256 CI `0b19d8ef3f85d902d9e0b7f669dbdb707433f2aeece610faa083f73c586e331f`), certificat d'upload conforme et clé publique Billing présente. Le test signé s'arrête sur le contrôle Espace adulte depuis Réglages, donc aucun artefact binaire validé.
+- **PREUVE** : ZIP des preuves `16989105546` téléchargé, captures réelles inspectées. `play-smoke-05-reglages-release.png` montre explicitement version 5.1.2, section Paiements et abonnement, bouton Espace adulte / Formules et restauration visible. Le test défile jusqu'au bas sans le trouver dans UIAutomator. Cela établit un décalage entre l'écran et la détection, pas l'ouverture effective du dialogue.
+- **CORRECTION** : commit `f8cc7b7ec57107363d8ad5909f69adb5769a3805`, smoke uniquement. Recherche UIAutomator puis OCR de l'intitulé complet avec coordonnées issues de la capture (pas de clic aveugle), refus des correspondances ambiguës ; attend toujours le dialogue natif « Je suis adulte » et « Restaurer ». Aucun assouplissement de la sécurité, aucune modification du code d'achat, de package, de signature ou de prix. Syntaxe Python et OCR testés sur les captures (positive et négatives).
+- **NOUVELLE CI** : [49779076434](https://github.com/Chasmet/Application-anglais-/actions/runs/49779076434), verify 70/70 tests Node et graphics réussis, validation Android 16/16 Ko en cours à ce point de reprise. Aucun achat ni import.
+- **CONSOLE** : lecture live One-time products confirme `parloya_lifetime` avec une option active. La page Subscriptions reste en chargement lorsque CHK Browser est en arrière-plan, prix et plan non relus durant cette reprise. Ne rien recréer. Modèle inchangé : 3 h de découverte, 2,99 €/mois et 6,99 € à vie en France.
+- **RESTANT** : attendre le résultat de la CI ; obtenir le bundle validé, contrôler puis importer sur piste interne ; tests de licence sur appareil sans débit réel, déclaration accès examinateur et contrôle de conformité avant production. Pas de nouvelle publication. Note CHK téléphone non actualisée : connecteur Notes en timeout ; reprise documentée ici.
+
+---
+
 ## 16 décembre 2026 — Parloya publiée, accès Paiements dans Réglages
 
 - **FAIT** : Play Console production Active, version 5.1.1/code29, 178 pays/régions. Abonnement mensuel et achat à vie présents dans Console, chacun avec une option active. Le tarif prévu reste 2,99 €/mois et 6,99 € à vie en France, trois heures cumulées gratuites. Disponibilité effective des offres et affichage des prix du compte de licence non encore testés.
