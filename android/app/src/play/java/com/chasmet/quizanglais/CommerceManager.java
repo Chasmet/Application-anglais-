@@ -39,7 +39,11 @@ final class CommerceManager implements PurchasesUpdatedListener {
     private final BillingClient client;
     private final PublicKey publicKey;
     private final PurchaseAccessState purchaseAccess = new PurchaseAccessState();
-    private long used, lastTick, lastRefresh;
+    private volatile long used;
+    private volatile String plan = "trial";
+    private long wall, uptime, lastRefresh, savedAt;
+    private int boot;
+    private static final int MAGIC = 0x504C5932;
     private boolean foreground, closed, paid, connecting, pending, purchaseOpen, reviewAccess;
     private boolean hasAccess() { return paid || reviewAccess; }
     private int generation;
@@ -56,42 +60,70 @@ final class CommerceManager implements PurchasesUpdatedListener {
     CommerceManager(Activity activity, WebView webView, Runnable stopAudio) {
         host = activity; web = webView; this.stopAudio = stopAudio;
         ledger = new AtomicFile(new File(host.getNoBackupFilesDir(), "parloya-trial-v1"));
-        used = readUsed();
+        loadClock();
         publicKey = readKey();
         client = BillingClient.newBuilder(host).setListener(this)
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .enableAutoServiceReconnection().build();
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void openOffers() { ui.post(() -> showOffers(false)); }
-            @JavascriptInterface public long remainingSeconds() { return Math.max(0, (TrialClock.LIMIT - used) / 1000); }
+            @JavascriptInterface public String accessPlan() { return plan; }
+            @JavascriptInterface public long remainingSeconds() { return Math.max(0, (TrialClock.LIMIT - used + 999) / 1000); }
         }, "AndroidCommerce");
     }
-    private long readUsed() {
+    private void loadClock() {
+        wall = System.currentTimeMillis();
+        uptime = SystemClock.elapsedRealtime();
+        boot = android.provider.Settings.Global.getInt(host.getContentResolver(),
+            android.provider.Settings.Global.BOOT_COUNT, -1);
         try (DataInputStream in = new DataInputStream(ledger.openRead())) {
-            long value = in.readLong();
-            return value < 0 || value > TrialClock.LIMIT ? TrialClock.LIMIT : value;
-        } catch (FileNotFoundException missing) { return 0; }
-        catch (IOException damaged) { return TrialClock.LIMIT; }
+            long first = in.readLong();
+            if (first == MAGIC) {
+                long prior = in.readLong(), timestamp = in.readLong(), elapsed = in.readLong();
+                int priorBoot = in.readInt();
+                used = TrialClock.advance(prior, wall, timestamp, uptime, elapsed,
+                    boot >= 0 && priorBoot == boot);
+            } else {
+                used = TrialClock.migrate(first);
+            }
+            if (in.read() != -1) used = TrialClock.LIMIT;
+        } catch (FileNotFoundException missing) {
+            used = ledger.getBaseFile().exists() ? TrialClock.LIMIT : 0;
+        } catch (IOException damaged) { used = TrialClock.LIMIT; }
+        persist();
     }
     private void persist() {
         FileOutputStream out = null;
-        try { out = ledger.startWrite(); new DataOutputStream(out).writeLong(used); ledger.finishWrite(out); }
-        catch (IOException failure) { if (out != null) ledger.failWrite(out); used = TrialClock.LIMIT; }
+        try {
+            out = ledger.startWrite();
+            DataOutputStream data = new DataOutputStream(out);
+            data.writeLong(MAGIC);
+            data.writeLong(used);
+            data.writeLong(wall);
+            data.writeLong(uptime);
+            data.writeInt(boot);
+            data.flush();
+            ledger.finishWrite(out);
+            savedAt = uptime;
+        } catch (IOException failure) {
+            if (out != null) ledger.failWrite(out);
+            used = TrialClock.LIMIT;
+        }
     }
     private void account() {
-        long now = SystemClock.elapsedRealtime();
-        if (foreground && lastTick > 0 && !hasAccess() && gate == null && menu == null && !purchaseOpen) {
-            long next = TrialClock.advance(used, now - lastTick);
-            if (next != used) { used = next; persist(); }
-        }
-        lastTick = now;
+        if (used >= TrialClock.LIMIT) return;
+        long now = System.currentTimeMillis(), elapsed = SystemClock.elapsedRealtime();
+        used = TrialClock.advance(used, now, wall, elapsed, uptime, true);
+        wall = now;
+        uptime = elapsed;
+        if (used >= TrialClock.LIMIT || elapsed - savedAt >= 60000) persist();
     }
     void resume() {
         if (closed) return;
-        foreground = true; lastTick = SystemClock.elapsedRealtime();
+        account(); foreground = true;
         connectOrRefresh(); enforce(); ui.removeCallbacks(tick); ui.postDelayed(tick, 1000);
     }
-    void pause() { account(); foreground = false; ui.removeCallbacks(tick); }
+    void pause() { account(); persist(); foreground = false; ui.removeCallbacks(tick); }
     void close() {
         pause(); closed = true; generation++;
         if (gate != null) gate.dismiss();
@@ -139,7 +171,7 @@ final class CommerceManager implements PurchasesUpdatedListener {
         account(); boolean entitled = false, paymentPending = false;
         if (querySucceeded) {
             for (Purchase p : purchases) {
-                if (!p.getProducts().contains(MONTH) && !p.getProducts().contains(LIFE)) continue;
+                if (!p.getProducts().contains(BillingClient.ProductType.INAPP.equals(type) ? LIFE : MONTH)) continue;
                 if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) { paymentPending = true; continue; }
                 if (!authentic(p)) continue;
                 if (p.isAcknowledged()) entitled = true;
@@ -152,6 +184,8 @@ final class CommerceManager implements PurchasesUpdatedListener {
         purchaseAccess.record(type, querySucceeded, entitled, paymentPending);
         paid = purchaseAccess.entitled();
         pending = purchaseAccess.pending();
+        plan = purchaseAccess.owns(BillingClient.ProductType.INAPP) ? "life"
+            : paid ? "monthly" : reviewAccess ? "review" : pending ? "pending" : "trial";
         if (hasAccess() && gate != null) { gate.dismiss(); gate = null; }
         enforce();
     }
@@ -169,7 +203,7 @@ final class CommerceManager implements PurchasesUpdatedListener {
         if (closed || !foreground || TrialClock.allowed(used, hasAccess()) || gate != null || menu != null || purchaseOpen || host.isFinishing()) return;
         stopAudio.run();
         gate = new AlertDialog.Builder(host).setTitle("Découverte terminée")
-            .setMessage(pending ? "Un paiement est en attente. Un parent peut vérifier les droits Google Play." : "Les 3 heures de découverte sont terminées. Demande à un parent ou à un adulte de gérer l’accès.")
+            .setMessage(pending ? "Un paiement est en attente. Un parent peut vérifier les droits Google Play." : "Ton essai de 24 heures est terminé. Demande à un parent ou à un adulte de gérer l’accès.")
             .setCancelable(false)
             .setPositiveButton("Espace adulte", (d,w) -> { gate = null; showOffers(true); })
             .setNeutralButton("Restaurer", (d,w) -> { gate = null; connectOrRefresh(); })
@@ -188,7 +222,7 @@ final class CommerceManager implements PurchasesUpdatedListener {
         });
         menu = new AlertDialog.Builder(host).setTitle("Espace adulte")
             .setView(review)
-            .setMessage("Les achats sont réservés aux adultes. Si tu es enfant, demande à un parent. Les tarifs et conditions sont affichés par Google Play.")
+            .setMessage("Essai de 24 h dès la première ouverture, même application fermée. Aucun débit automatique à la fin de l’essai. Les achats sont réservés aux adultes. Si tu es enfant, demande à un parent. Les tarifs et conditions sont affichés par Google Play.")
             .setPositiveButton("Je suis adulte", (d,w) -> { menu = null; loadOffers(); })
             .setNegativeButton("Retour", (d,w) -> { menu = null; enforce(); })
             .setNeutralButton("Restaurer", (d,w) -> { menu = null; connectOrRefresh(); enforce(); }).create();
@@ -241,6 +275,7 @@ final class CommerceManager implements PurchasesUpdatedListener {
             }
             account();
             reviewAccess = true;
+            if (!paid) plan = "review";
             menu.dismiss(); menu = null;
             if (gate != null) { gate.dismiss(); gate = null; }
             message("Review access unlocked for this session.");

@@ -24,7 +24,7 @@ test('Parloya public name, store character limits and legal links are consistent
  for(const [key,file]of [['title','title-fr.txt'],['shortDescription','short-description-fr.txt'],['fullDescription','full-description-fr.txt']])assert.equal(read('play-store/'+file).trim(),listing[key]);
  assert.equal(listing.price,'free-download-confirmed');
  assert.match(listing.fullDescription,/téléchargement est gratuit/i);
- assert.match(listing.fullDescription,/3 heures d’utilisation cumulée/);
+ assert.match(listing.fullDescription,/24 heures consécutives dès la première ouverture/);
  assert.match(listing.fullDescription,/abonnement mensuel à renouvellement automatique/);
  assert.match(listing.fullDescription,/achat unique pour un accès à vie/);
  assert.doesNotMatch(listing.fullDescription,/aucun achat intégré|\d+[,.]\d{2}\s*€/i);

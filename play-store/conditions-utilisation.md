@@ -1,7 +1,7 @@
 # Conditions d’utilisation — Parloya
 
 **Parloya : 6 langues en jeu — application Android**  
-**Dernière mise à jour : 12 décembre 2026**
+**Dernière mise à jour : 16 décembre 2026**
 
 ## 1. Éditeur et objet
 
@@ -25,7 +25,7 @@ L’accompagnement d’un adulte est utile pour un enfant, notamment pour l’in
 
 ## 4. Acquisition et mises à jour
 
-Le téléchargement est gratuit et l’accès découverte dure trois heures cumulées d’utilisation au premier plan sur l’installation, en dehors des périodes d’accès payé et des écrans d’achat. Le compteur est stocké localement. Passé ce délai, l’accès complet nécessite une formule payante : abonnement mensuel renouvelé automatiquement jusqu’à résiliation ou achat unique non consommable pour un accès à vie à l’application. Les tarifs locaux, taxes et conditions exactes sont affichés par Google Play avant confirmation. Il n’y a pas de publicité. Aucun paiement ne se déclenche automatiquement à la fin de la découverte.
+Le téléchargement est gratuit et l’accès découverte dure 24 heures consécutives dès la première ouverture, même si l’application est fermée. Le compteur est stocké localement. Passé ce délai, l’accès complet nécessite une formule payante : abonnement mensuel renouvelé automatiquement jusqu’à résiliation ou achat unique non consommable pour un accès à vie à l’application. Les tarifs locaux, taxes et conditions exactes sont affichés par Google Play avant confirmation. Il n’y a pas de publicité. Aucun paiement ne se déclenche automatiquement à la fin de la découverte.
 
 L’abonnement est gérable et résiliable dans les paramètres d’abonnements Google Play. La restauration des droits utilise le compte Google Play ayant effectué l’achat. Une vérification auprès de Google Play peut nécessiter une connexion ; l’état d’un paiement en attente ne donne pas encore accès aux contenus payants. L’achat à vie ne constitue pas un abonnement et ne comporte pas de renouvellement automatique. Les enfants doivent demander l’aide d’un adulte pour toute opération d’achat.
 

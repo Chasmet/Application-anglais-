@@ -21,6 +21,11 @@ final class PurchaseAccessState {
 
     boolean known(String type) { return confirmed.containsKey(type); }
 
+    boolean owns(String type) {
+        State state = confirmed.get(type);
+        return state != null && state.entitled;
+    }
+
     boolean entitled() {
         for (State state : confirmed.values()) if (state.entitled) return true;
         return false;

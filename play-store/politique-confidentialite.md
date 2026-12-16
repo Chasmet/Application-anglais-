@@ -1,7 +1,7 @@
 # Politique de confidentialité — Parloya
 
 **Parloya : 6 langues en jeu — version Android distribuée sur Google Play**  
-**Dernière mise à jour : 12 décembre 2026**
+**Dernière mise à jour : 16 décembre 2026**
 
 ## 1. Éditeur et champ de cette politique
 
@@ -49,7 +49,7 @@ Selon vos paramètres Android et l’appareil, le système peut également sauve
 
 La distribution et les mises à jour passent par Google Play. Les achats sont gérés par Google Play Billing. Parloya ne saisit pas et ne lit pas vos coordonnées bancaires. Pour vérifier ou restaurer l’accès, la bibliothèque Google Play Billing fournit à l’application les identifiants de produits, états de transaction, informations signées de l’achat et jetons d’achat nécessaires à la vérification et à l’acquittement auprès de Google Play. Ces informations sont traitées dans l’application et ne sont pas envoyées à un serveur de Sync 30 Numérique par le code actuel. Les traitements du compte et des paiements par Google relèvent aussi des informations de confidentialité de Google Play.
 
-Le compteur de découverte est conservé dans un fichier local privé exclu de la sauvegarde Android. Il mesure la durée cumulée d’utilisation au premier plan ; l’effacement des données ou la désinstallation peut le réinitialiser. La progression et les sauvegardes pédagogiques restent distinctes des achats.
+Le compteur de découverte est conservé dans un fichier local privé exclu de la sauvegarde Android. Il enregistre le temps écoulé et des repères horaires pour mesurer les 24 heures consécutives, même application fermée ; l’effacement des données ou la désinstallation peut le réinitialiser. La progression et les sauvegardes pédagogiques restent distinctes des achats.
 
 L’application ne télécharge pas d’APK depuis un site externe pour se mettre à jour. Lorsque vous ouvrez volontairement un lien vers Google Play, le site de l’éditeur ou cette politique, le navigateur ou le service concerné peut traiter les informations techniques nécessaires à la connexion, selon ses propres règles.
 
