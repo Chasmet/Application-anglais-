@@ -1,3 +1,7 @@
+## 16 décembre 2026 — validation 5.1.3 / 31
+
+CI 49789082609 réussie (commit 6baac9555fcef71e9e0502088798f4d2c73f5da8). 72 tests web, 14 tests Play et parcours Android 16 preview et signé. AAB signé vérifié dans CHK Documents/Parloya-5.1.3.aab, 149662871 octets, SHA-256 ad445385a60a9b17c70fb02f9d034bbdf70343d740fddfc57814903f7ba44568. Ne pas reprendre le code 30. Import explorateur non confirmé, sélecteur indisponible en arrière-plan, dernier code observé 29. Restent transactions de licence, expiration sur appareil, textes publics et diffusion.
+
 ## 16 décembre 2026 — Parloya Play 5.1.3 / 31 · Sync 30 Numérique
 
 Branche work/parloya-play, package com.sync30.parloya, signature inchangée. Ne pas importer le code 30, encore à 3 h. Essai local de 24 h continues dès le premier lancement, fermé compris. Migration du compteur v1 en déduisant le temps déjà utilisé, sans rouvrir les essais épuisés. Les achats confirmés et la restauration restent prioritaires. Un recul d'horloge de plus d'une minute met fin à l'essai. Effacer les données peut le réinitialiser. Statut et entrée d'achat sur l'accueil. Dernier code Play observé 29. Vérifier CI, migration, achats de test et textes publics avant diffusion. Aucune soumission réalisée à ce stade.
