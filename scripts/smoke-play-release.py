@@ -138,6 +138,62 @@ def tap_text(text, scroll=False):
     adb('shell', 'input', 'tap', str(x), str(y))
 
 
+def visual_control_bounds(file, text):
+    # UIAutomator can omit newly visible WebView nodes. Match the complete
+    # label in OCR, not a fixed coordinate, and reject ambiguous matches.
+    import csv
+    import io
+    expected = re.findall(r'\w+', normalized(text))
+    tsv = subprocess.check_output(['tesseract', file, 'stdout', '--psm', '6',
+                                   '-l', 'eng', 'tsv'], text=True, stderr=subprocess.PIPE)
+    words = []
+    for row in csv.DictReader(io.StringIO(tsv), delimiter='\t'):
+        if row.get('level') != '5':
+            continue
+        tokens = re.findall(r'\w+', normalized(row.get('text') or ''))
+        if not tokens:
+            continue
+        left, top, width, height = (int(row[key]) for key in ('left', 'top', 'width', 'height'))
+        confidence = float(row['conf'])
+        words.extend((token, confidence, left, top, left+width, top+height) for token in tokens)
+    matches = []
+    for i in range(len(words) - len(expected) + 1):
+        segment = words[i:i+len(expected)]
+        if [w[0] for w in segment] != expected or min(w[1] for w in segment) < 50:
+            continue
+        x1 = min(w[2] for w in segment)
+        y1 = min(w[3] for w in segment)
+        x2 = max(w[4] for w in segment)
+        y2 = max(w[5] for w in segment)
+        # Match a compact button label (including a two-line wrap), not
+        # words distributed across unrelated controls.
+        if x2 > x1 and y2 > y1 and y2-y1 <= 4*max(w[5]-w[3] for w in segment):
+            matches.append((x1, y1, x2, y2))
+    return matches[0] if len(matches) == 1 else None
+
+
+def tap_settings_billing():
+    # The billing entry is the first section in Settings. Do not scroll
+    # away from it just because the accessibility snapshot is stale.
+    until = time.monotonic() + 20
+    while time.monotonic() < until:
+        tree = dump()
+        matches = visible_controls(tree, REVIEW_HOME)
+        if matches:
+            _, _, x, y = matches[0]
+            adb('shell', 'input', 'tap', str(x), str(y))
+            return
+        if capture('settings-billing-control'):
+            bounds = visual_control_bounds('play-smoke-settings-billing-control.png', REVIEW_HOME)
+            if bounds:
+                x1, y1, x2, y2 = bounds
+                visual_text_assertions.append('Settings billing: ' + REVIEW_HOME)
+                adb('shell', 'input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
+                return
+        time.sleep(.5)
+    raise AssertionError('Settings billing button absent from accessibility and visible screen')
+
+
 def wait_review_closed(timeout=30):
     global sensitive_screen
     until = time.monotonic() + timeout
@@ -283,7 +339,7 @@ def main():
     tap_text('Réglages')
     wait_text('Ouvrir Google Play', visual_fallback=True)
     capture('05-reglages-release')
-    tap_text(REVIEW_HOME, scroll=True)
+    tap_settings_billing()
     wait_text('Je suis adulte')
     wait_text('Restaurer')
     capture('05b-espace-adulte-depuis-reglages')
