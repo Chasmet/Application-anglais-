@@ -14,6 +14,10 @@ import android.webkit.WebView;
 import android.widget.Toast;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.view.View;
+import android.view.ViewGroup;
 import android.text.InputType;
 import com.android.billingclient.api.*;
 import java.io.*;
@@ -201,12 +205,29 @@ final class CommerceManager implements PurchasesUpdatedListener {
         code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         code.setHint("Review access code");
         code.setContentDescription("Review access code");
+
+        // Keep invalid-code feedback inside the dialog. EditText.setError()
+        // can expose only a temporary popup/icon to assistive technology.
+        // The inline label is visible and announced without exposing the code.
+        int padding = Math.round(16 * host.getResources().getDisplayMetrics().density);
+        LinearLayout form = new LinearLayout(host);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(padding, 0, padding, 0);
+        form.addView(code, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView error = new TextView(host);
+        error.setTextSize(14);
+        error.setPadding(0, padding / 2, 0, padding / 2);
+        error.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        error.setVisibility(View.GONE);
+        form.addView(error, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         menu = new AlertDialog.Builder(host)
             .setTitle("Accès de vérification / Review access")
             .setMessage(reviewAccess
                 ? "Review access is active for this session. No purchase is required."
                 : "Enter the access code provided by the developer. No purchase is required.")
-            .setView(code)
+            .setView(form)
             .setPositiveButton("Unlock", null)
             .setNegativeButton("Retour", (d,w) -> { menu = null; enforce(); })
             .create();
@@ -214,7 +235,8 @@ final class CommerceManager implements PurchasesUpdatedListener {
         menu.show();
         menu.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             if (!ReviewAccess.verify(code.getText().toString())) {
-                code.setError("Invalid access code");
+                error.setText("Invalid access code");
+                error.setVisibility(View.VISIBLE);
                 return;
             }
             account();
